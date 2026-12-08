@@ -1,0 +1,966 @@
+@model List<Inti.Models.Entities.Pengajuan>
+@using Inti.Constants
+@{
+    var userRole = ViewBag.UserRole as string ?? "";
+    var isPengguna = userRole == Peran.Pengguna;
+    var isAdmin = userRole == Peran.Admin;
+    var isPengawas = userRole == Peran.Pengawas;
+
+    ViewData["Title"] = isPengguna ? "" : "";
+
+    var currentStatus = ViewBag.CurrentStatus as string ?? "Semua";
+    var search = ViewBag.Search as string;
+    var openId = ViewBag.OpenId as int?;
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">@(isPengguna ? "Pengajuan Saya" : "Pengajuan & Pengeluaran")</h2>
+        <p class="content-desc">
+            @(isPengguna
+                ? "Daftar riwayat dan permohonan perangkat yang telah diajukan"
+                : "Tinjauan pengajuan kebutuhan perangkat dan pemrosesan barang keluar")
+        </p>
+    </div>
+    @if (isPengguna)
+    {
+        <div class="content-actions">
+            <a href="/pengajuan/buat" class="btn btn-primary">
+                <partial name="_Icon" model="@("plus")" />
+                <span>Buat Pengajuan Baru</span>
+            </a>
+        </div>
+    }
+</div>
+
+@if (!isPengguna)
+{
+    <div class="card" style="background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%); border-left: 4px solid var(--primary); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 1rem;">
+            <div>
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: 0.25rem;">Cek Batch Aset</h3>
+                <p style="font-size: 0.85rem; color: var(--muted);">Pindai barcode atau ketik kode batch</p>
+            </div>
+            <div style="display:flex; gap: 0.5rem; align-items:center;">
+                <input type="text" id="quickBatchInput" placeholder="Contoh: B-20260110-0001" class="form-control" style="width: 240px; font-family:monospace;" />
+                <button type="button" class="btn btn-secondary" onclick="openQrScanner('quickBatchInput')" title="Pindai QR Code">
+                    <partial name="_Icon" model="@("qr-code")" />
+                    <span>Scan QR</span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="quickCheckBatch()">
+                    <partial name="_Icon" model="@("search")" />
+                    <span>Periksa Batch</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+    <form method="get" action="/pengajuan" class="filter-bar" style="margin-bottom: 0;">
+        <input type="text" name="search" value="@search" placeholder="Cari..." class="form-control search-input" />
+
+        <select name="status" class="form-select" style="max-width: 180px;">
+            <option value="Semua" selected="@(currentStatus == "Semua")">Semua Status</option>
+            <option value="@StatusPengajuan.Diajukan" selected="@(currentStatus == StatusPengajuan.Diajukan)">Diajukan</option>
+            <option value="@StatusPengajuan.Diserahkan" selected="@(currentStatus == StatusPengajuan.Diserahkan)">Diserahkan</option>
+            <option value="@StatusPengajuan.Ditolak" selected="@(currentStatus == StatusPengajuan.Ditolak)">Ditolak</option>
+        </select>
+
+        <button type="submit" class="btn btn-secondary btn-sm" style="height: 38px;">
+            <partial name="_Icon" model="@("search")" />
+            <span>Filter</span>
+        </button>
+
+        @if (!string.IsNullOrEmpty(search) || currentStatus != "Semua")
+        {
+            <a href="/pengajuan" class="btn btn-secondary btn-sm" style="height: 38px;">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 130px;">No. Pengajuan</th>
+                    <th style="width: 110px;">Tanggal</th>
+                    @if (!isPengguna)
+                    {
+                        <th>Teknisi / Layanan</th>
+                    }
+                    <th>Perangkat Diminta</th>
+                    <th>Keperluan</th>
+                    <th style="width: 110px;">Status</th>
+                    @if (!isPengguna)
+                    {
+                        <th>Barang Keluar</th>
+                    }
+                    <th style="width: 120px; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(isPengguna ? 6 : 8)" style="text-align:center; padding: 3rem 1rem; color:var(--muted);">
+                            Tidak ada data pengajuan yang ditemukan.
+                        </td>
+                    </tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><strong>@p.NoPengajuan</strong></td>
+                        <td>@p.TanggalPengajuan.ToString("dd MMM yyyy")</td>
+                        @if (!isPengguna)
+                        {
+                            <td>
+                                <div>@p.Pengguna.NamaLengkap</div>
+                                <span class="badge badge-pengguna" style="font-size:0.75rem;">@p.Layanan.NamaLayanan</span>
+                            </td>
+                        }
+                        <td>
+                            @foreach (var d in p.Details)
+                            {
+                                <div style="font-size: 0.85rem;">
+                                    &bull; <strong>@d.JumlahDiminta</strong> @d.JenisPerangkat.Satuan @d.JenisPerangkat.NamaPerangkat
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            <div style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@p.Keperluan">
+                                @p.Keperluan
+                            </div>
+                        </td>
+                        <td>
+                            <partial name="_Badge" model='("status", p.Status)' />
+                        </td>
+                        @if (!isPengguna)
+                        {
+                            <td>
+                                @if (p.BarangKeluar != null)
+                                {
+                                    <div style="font-weight:600; font-size:0.8rem;">@p.BarangKeluar.NoTransaksi</div>
+                                    <span style="font-size:0.75rem; color:var(--muted);">@p.BarangKeluar.TanggalKeluar.ToString("dd MMM yyyy")</span>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--muted);">-</span>
+                                }
+                            </td>
+                        }
+                        <td style="text-align: right;">
+                            @if (isAdmin && p.Status == StatusPengajuan.Diajukan)
+                            {
+                                <button type="button" class="btn btn-primary btn-sm" onclick="openModalDetailPengajuan(@p.Id)">
+                                    Tinjau
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openModalDetailPengajuan(@p.Id)">
+                                    Detail
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalDetailPengajuan" style="display: none;">
+    <div class="modal-dialog" style="max-width: 720px;">
+        <div class="modal-header">
+            <h3 class="modal-title" id="detailModalTitle">Detail Pengajuan Perangkat</h3>
+            <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                <partial name="_Icon" model="@("close")" />
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; background: var(--bg); padding: 1rem; border-radius: 8px;">
+                <div>
+                    <span style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Nomor & Tanggal</span>
+                    <h4 id="dpNoPengajuan" style="font-size: 1.1rem; margin: 2px 0;">-</h4>
+                    <span id="dpTanggal" style="font-size:0.85rem; color:var(--muted);">-</span>
+                </div>
+                <div>
+                    <span style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Pengaju & Status</span>
+                    <div id="dpPengaju" style="font-weight:600; font-size: 0.95rem;">-</div>
+                    <div id="dpStatusBadge" style="margin-top: 4px;">-</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.25rem;">
+                <label class="form-label" style="font-size:0.8rem; color:var(--muted);">Keperluan Pengajuan</label>
+                <div id="dpKeperluan" style="padding: 0.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;">-</div>
+            </div>
+
+            <div id="dpAlasanTolakContainer" style="display:none; margin-bottom: 1.25rem; padding: 0.85rem; background: var(--danger-soft); border-left: 4px solid var(--danger); border-radius: 6px;">
+                <strong style="color:var(--danger); font-size:0.85rem; display:block;">Alasan Penolakan:</strong>
+                <p id="dpAlasanTolak" style="font-size:0.9rem; margin-top:2px;">-</p>
+            </div>
+
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem;">Perangkat yang Diminta</h4>
+            <div class="table-container" style="margin-bottom: 1.25rem;">
+                <table class="table" style="font-size: 0.85rem;">
+                    <thead>
+                        <tr>
+                            <th>Perangkat</th>
+                            <th style="width: 120px;">Jumlah Diminta</th>
+                            @if (!isPengguna)
+                            {
+                                <th style="width: 130px;">Stok Tersedia</th>
+                                <th>Saran Batch Tertua</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody id="dpItemsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="dpBarangKeluarContainer" style="display:none; background: var(--bg); padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 0.5rem;">Informasi Serah Terima Barang Keluar</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size:0.85rem; margin-bottom: 0.75rem;">
+                    <div><strong>No. Transaksi:</strong> <span id="bkNoTransaksi">-</span></div>
+                    <div><strong>Tanggal Keluar:</strong> <span id="bkTanggalKeluar">-</span></div>
+                </div>
+                <div id="bkBatchesList" style="font-size:0.85rem; margin-bottom: 0.75rem;"></div>
+                <div id="bkFotoContainer" style="margin-top: 0.5rem;">
+                    <strong>Foto Bukti Serah Terima:</strong>
+                    <div style="margin-top: 0.35rem;">
+                        <img id="bkFotoImg" src="" alt="Bukti Serah Terima" style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--border);" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer" id="detailModalFooter">
+            <button type="button" class="btn btn-secondary" data-modal-close>Tutup</button>
+        </div>
+    </div>
+</div>
+
+@if (isAdmin)
+{
+    <div class="modal-backdrop" id="modalTolakPengajuan" style="display: none;">
+        <div class="modal-dialog" style="max-width: 480px;">
+            <form asp-action="Tolak" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="PengajuanId" id="tolakPengajuanId" />
+
+                <div class="modal-header">
+                    <h3 class="modal-title" style="color:var(--danger);">Tolak Pengajuan</h3>
+                    <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                        <partial name="_Icon" model="@("close")" />
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <p style="font-size:0.9rem; color:var(--text); margin-bottom:1rem;">
+                        Silakan tuliskan alasan penolakan pengajuan ini secara jelas untuk diinformasikan kepada pengaju:
+                    </p>
+                    <div class="form-group">
+                        <label class="form-label">Alasan Penolakan (Wajib)</label>
+                        <textarea name="AlasanPenolakan" class="form-control" rows="3" placeholder="Contoh: Stok sedang dialokasikan untuk pemeliharaan kilang kritis, harap ajukan kembali bulan depan..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                    <button type="submit" class="btn btn-danger">Tolak Pengajuan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (isAdmin)
+{
+    <div class="modal-backdrop" id="modalProsesKeluar" style="display: none; z-index: 1000;">
+        <div class="modal-dialog" style="max-width: 760px;">
+            <form asp-action="ProsesKeluar" method="post" enctype="multipart/form-data" id="formProsesKeluar">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="PengajuanId" id="prosesPengajuanId" />
+
+                <div class="modal-header">
+                    <h3 class="modal-title">Proses Pengeluaran Barang & Serah Terima</h3>
+                    <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                        <partial name="_Icon" model="@("close")" />
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <div style="background: var(--bg); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
+                        <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--muted);">Kebutuhan Perangkat</span>
+                        <div id="pkTargetItems" style="font-size:0.9rem; margin-top: 0.25rem;"></div>
+                    </div>
+
+                    <div style="background: var(--surface); border: 2px dashed var(--primary); padding: 1rem; border-radius: 8px; margin-bottom: 1.25rem;">
+                        <label class="form-label" style="font-weight:700; color:var(--primary);">Pindai atau Masukkan Kode QR Batch Masuk</label>
+                        <div style="display:flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <input type="text" id="scanBatchInput" placeholder="Ketik atau pindai kode batch (contoh: B-20260110-0001)..." class="form-control" style="font-family:monospace; flex: 1; min-width: 220px;" />
+                            <button type="button" class="btn btn-secondary" onclick="openQrScanner('scanBatchInput')" title="Buka Kamera untuk Pindai QR Code">
+                                <partial name="_Icon" model="@("qr-code")" />
+                                <span>Scan QR Code</span>
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="addScannedBatch()">
+                                <partial name="_Icon" model="@("plus")" />
+                                <span>Tambah Batch</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="pkWarningUrutan" style="display:none; background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem; color:#874b00;">
+                        <strong>Peringatan Urutan Masuk:</strong> Ada batch yang dipilih bukan batch tertua untuk jenis perangkat terkait. Tindakan ini tetap diizinkan namun akan dicatat dalam riwayat audit.
+                    </div>
+
+                    <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">Daftar Batch yang Diserahkan</h4>
+                    <div class="table-container" style="margin-bottom: 1.25rem;">
+                        <table class="table" style="font-size: 0.85rem;">
+                            <thead>
+                                <tr>
+                                    <th>Kode Batch</th>
+                                    <th>Perangkat & Sumber</th>
+                                    <th>Tgl Masuk</th>
+                                    <th style="width: 110px;">Jumlah Keluar</th>
+                                    <th style="width: 70px; text-align: center;">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pkScannedTableBody">
+                                <tr id="pkEmptyRow">
+                                    <td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">
+                                        Belum ada batch terpindai. Silakan masukkan kode batch di atas.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start;">
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Pengeluaran Barang</label>
+                            <input type="date" name="TanggalKeluar" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Foto Bukti Serah Terima <span style="color:var(--danger); font-weight:700;">(Wajib)</span></label>
+                            <div style="display:flex; gap:0.5rem; margin-bottom: 0.5rem;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openPhotoCamera()" style="flex:1;">
+                                    <partial name="_Icon" model="@("camera")" />
+                                    <span>Ambil Foto Kamera</span>
+                                </button>
+                            </div>
+                            <input type="file" name="FotoBukti" id="fotoBuktiFileInput" class="form-control" accept="image/png, image/jpeg, image/webp" onchange="onFotoFileSelected(this)" />
+                            <small style="color:var(--muted); font-size:0.75rem; display:block; margin-top:4px;">Pilih opsi: Ambil Foto langsung via kamera perangkat atau Unggah File dari galeri/folder.</small>
+
+                            <div id="fotoPreviewContainer" style="display:none; margin-top:0.75rem; padding:0.75rem; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                                    <span style="font-size:0.8rem; font-weight:700; color:var(--text);">Pratinjau Foto Bukti:</span>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearPhotoSelection()" style="padding:0.2rem 0.5rem; font-size:0.75rem; color:var(--danger);">
+                                        Ganti Foto
+                                    </button>
+                                </div>
+                                <div style="text-align:center;">
+                                    <img id="fotoPreviewImg" src="" alt="Pratinjau Foto Serah Terima" class="photo-preview-thumbnail" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                    <button type="submit" class="btn btn-ok">Serahkan & Selesai</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalQrScanner" style="display: none; z-index: 1100;">
+        <div class="modal-dialog" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <partial name="_Icon" model="@("qr-code")" />
+                    <span>Pindai QR Code Label Batch</span>
+                </h3>
+                <button type="button" class="modal-close" onclick="closeQrScanner()" aria-label="Tutup">
+                    <partial name="_Icon" model="@("close")" />
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 1rem; text-align: center;">
+                <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+                    Arahkan kamera perangkat Anda ke QR Code yang tertera pada label batch aset IT.
+                </p>
+                <div class="scanner-container">
+                    <div id="qrReader"></div>
+                </div>
+                <div id="qrScanFeedback" style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; min-height: 20px;"></div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <span style="font-size: 0.75rem; color: var(--muted);">Didukung pada Kamera Laptop & HP</span>
+                <button type="button" class="btn btn-secondary" onclick="closeQrScanner()">Tutup Scanner</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalCameraPhoto" style="display: none; z-index: 1100;">
+        <div class="modal-dialog" style="max-width: 560px;">
+            <div class="modal-header">
+                <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <partial name="_Icon" model="@("camera")" />
+                    <span>Ambil Foto Bukti Serah Terima</span>
+                </h3>
+                <button type="button" class="modal-close" onclick="closePhotoCamera()" aria-label="Tutup">
+                    <partial name="_Icon" model="@("close")" />
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 1rem;">
+                <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+                    Pastikan penerima barang dan fisik perangkat terlihat jelas dalam bidikan kamera.
+                </p>
+
+                <div id="cameraViewfinderContainer" class="camera-preview-box">
+                    <video id="cameraVideo" autoplay playsinline muted></video>
+                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+                </div>
+
+                <div id="cameraSnapshotContainer" style="display:none; text-align:center;">
+                    <img id="snapshotImg" src="" alt="Hasil Pengambilan Foto" class="photo-preview-thumbnail" style="max-height: 300px;" />
+                </div>
+
+                <div id="cameraFeedback" style="margin-top: 0.5rem; font-size: 0.825rem; text-align:center;"></div>
+            </div>
+            <div class="modal-footer" style="display:flex; justify-content:space-between;">
+                <button type="button" class="btn btn-secondary" onclick="closePhotoCamera()">Batal</button>
+                <div style="display:flex; gap:0.5rem;">
+                    <button type="button" class="btn btn-secondary" id="btnRetakePhoto" onclick="retakePhoto()" style="display:none;">
+                        <span>Ambil Ulang</span>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="btnCapturePhoto" onclick="capturePhotoSnapshot()">
+                        <partial name="_Icon" model="@("camera")" />
+                        <span>Ambil Foto</span>
+                    </button>
+                    <button type="button" class="btn btn-ok" id="btnUsePhoto" onclick="useCapturedPhoto()" style="display:none;">
+                        <span>Gunakan Foto Ini</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/html5-qrcode.min.js"></script>
+    <script>
+        const userIsAdmin = @(isAdmin.ToString().ToLowerInvariant());
+        let currentPengajuanData = null;
+        let selectedBatches = [];
+
+        let html5QrScanner = null;
+        let targetQrInputId = null;
+        let cameraMediaStream = null;
+        let capturedPhotoBlob = null;
+
+        // Menangani tombol Tutup pada seluruh modal,
+        // termasuk tombol yang dibuat ulang secara dinamis.
+        document.addEventListener('click', function (event) {
+            const closeButton = event.target.closest('[data-modal-close]');
+
+            if (!closeButton) return;
+
+            const modal = closeButton.closest('.modal-backdrop');
+
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // --- 1. QR Code Scanner Functions ---
+        async function openQrScanner(targetInputId) {
+            targetQrInputId = targetInputId;
+            const modal = document.getElementById('modalQrScanner');
+            const feedback = document.getElementById('qrScanFeedback');
+            feedback.innerHTML = '<span style="color:var(--muted);">Menginisialisasi kamera...</span>';
+            modal.style.display = 'flex';
+
+            if (html5QrScanner) {
+                try {
+                    await html5QrScanner.stop();
+                    await html5QrScanner.clear();
+                } catch (e) { }
+                html5QrScanner = null;
+            }
+
+            try {
+                html5QrScanner = new Html5Qrcode("qrReader");
+                const config = {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 },
+                    aspectRatio: 1.0
+                };
+
+                await html5QrScanner.start(
+                    { facingMode: "environment" },
+                    config,
+                    onQrCodeScannedSuccess,
+                    onQrCodeScannedFailure
+                );
+
+                feedback.innerHTML = '<span style="color:var(--ok);">Kamera aktif. Silakan arahkan ke QR Code label batch.</span>';
+            } catch (err) {
+                console.error("Gagal memulai kamera scanner:", err);
+                feedback.innerHTML = `<span style="color:var(--danger);">Tidak dapat mengakses kamera: ${err.message || 'Izin kamera ditolak atau perangkat tidak mendukung.'}</span>`;
+            }
+        }
+
+        function onQrCodeScannedSuccess(decodedText, decodedResult) {
+            let scannedValue = (decodedText || '').trim();
+
+            if (scannedValue.includes('/peralatan/scan/')) {
+                scannedValue = decodeURIComponent(scannedValue.substring(scannedValue.lastIndexOf('/') + 1));
+            }
+
+            const feedback = document.getElementById('qrScanFeedback');
+            feedback.innerHTML = `<span style="color:var(--ok);">QR Terdeteksi: <strong>${scannedValue}</strong></span>`;
+
+            if (targetQrInputId) {
+                const targetInput = document.getElementById(targetQrInputId);
+                if (targetInput) {
+                    targetInput.value = scannedValue;
+                }
+            }
+
+            setTimeout(() => {
+                closeQrScanner();
+
+                if (targetQrInputId === 'scanBatchInput') {
+                    addScannedBatch();
+                } else if (targetQrInputId === 'quickBatchInput') {
+                    quickCheckBatch();
+                }
+            }, 500);
+        }
+
+        function onQrCodeScannedFailure(error) {
+        }
+
+        async function closeQrScanner() {
+            if (html5QrScanner) {
+                try {
+                    await html5QrScanner.stop();
+                    await html5QrScanner.clear();
+                } catch (e) {
+                    console.log("Scanner stop error:", e);
+                }
+                html5QrScanner = null;
+            }
+
+            const modal = document.getElementById('modalQrScanner');
+            if (modal) modal.style.display = 'none';
+        }
+
+        // --- 2. Live Camera Snapshot ---
+        async function openPhotoCamera() {
+            const modal = document.getElementById('modalCameraPhoto');
+            const feedback = document.getElementById('cameraFeedback');
+            const video = document.getElementById('cameraVideo');
+
+            document.getElementById('cameraViewfinderContainer').style.display = 'flex';
+            document.getElementById('cameraSnapshotContainer').style.display = 'none';
+            document.getElementById('btnCapturePhoto').style.display = 'inline-flex';
+            document.getElementById('btnRetakePhoto').style.display = 'none';
+            document.getElementById('btnUsePhoto').style.display = 'none';
+            feedback.innerHTML = '<span style="color:var(--muted);">Mengakses kamera perangkat...</span>';
+            modal.style.display = 'flex';
+
+            stopCameraStream();
+
+            try {
+                cameraMediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: "environment" },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+
+                video.srcObject = cameraMediaStream;
+                await video.play();
+                feedback.innerHTML = '<span style="color:var(--ok);">Kamera siap. Posisikan barang dan penerima, lalu tekan tombol Ambil Foto.</span>';
+            } catch (err) {
+                console.error("Camera access error:", err);
+                feedback.innerHTML = `<span style="color:var(--danger);">Gagal membuka kamera: ${err.message || 'Izin kamera ditolak atau perangkat tidak memiliki kamera.'}</span>`;
+            }
+        }
+
+        function capturePhotoSnapshot() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            const snapshotImg = document.getElementById('snapshotImg');
+            const feedback = document.getElementById('cameraFeedback');
+
+            if (!video.videoWidth || !video.videoHeight) {
+                feedback.innerHTML = '<span style="color:var(--danger);">Kamera belum siap merekam gambar.</span>';
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+
+                capturedPhotoBlob = blob;
+                const photoUrl = URL.createObjectURL(blob);
+                snapshotImg.src = photoUrl;
+
+                document.getElementById('cameraViewfinderContainer').style.display = 'none';
+                document.getElementById('cameraSnapshotContainer').style.display = 'block';
+
+                document.getElementById('btnCapturePhoto').style.display = 'none';
+                document.getElementById('btnRetakePhoto').style.display = 'inline-flex';
+                document.getElementById('btnUsePhoto').style.display = 'inline-flex';
+
+                feedback.innerHTML = '<span style="color:var(--ok);">Foto berhasil diambil. Periksa pratinjau sebelum digunakan.</span>';
+                stopCameraStream();
+            }, 'image/jpeg', 0.9);
+        }
+
+        function retakePhoto() {
+            capturedPhotoBlob = null;
+            openPhotoCamera();
+        }
+
+        function useCapturedPhoto() {
+            if (!capturedPhotoBlob) return;
+
+            const photoFile = new File([capturedPhotoBlob], `bukti_serah_terima_${Date.now()}.jpg`, {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+            });
+
+            const fileInput = document.getElementById('fotoBuktiFileInput');
+
+            if (fileInput) {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(photoFile);
+                fileInput.files = dataTransfer.files;
+
+                const previewImg = document.getElementById('fotoPreviewImg');
+                const previewContainer = document.getElementById('fotoPreviewContainer');
+                previewImg.src = URL.createObjectURL(photoFile);
+                previewContainer.style.display = 'block';
+            }
+
+            closePhotoCamera();
+        }
+
+        function stopCameraStream() {
+            if (cameraMediaStream) {
+                cameraMediaStream.getTracks().forEach(track => track.stop());
+                cameraMediaStream = null;
+            }
+
+            const video = document.getElementById('cameraVideo');
+            if (video) video.srcObject = null;
+        }
+
+        function closePhotoCamera() {
+            stopCameraStream();
+            const modal = document.getElementById('modalCameraPhoto');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function onFotoFileSelected(input) {
+            const previewContainer = document.getElementById('fotoPreviewContainer');
+            const previewImg = document.getElementById('fotoPreviewImg');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                };
+
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                previewContainer.style.display = 'none';
+                previewImg.src = '';
+            }
+        }
+
+        function clearPhotoSelection() {
+            const fileInput = document.getElementById('fotoBuktiFileInput');
+            const previewContainer = document.getElementById('fotoPreviewContainer');
+            const previewImg = document.getElementById('fotoPreviewImg');
+
+            if (fileInput) fileInput.value = '';
+            capturedPhotoBlob = null;
+            if (previewContainer) previewContainer.style.display = 'none';
+            if (previewImg) previewImg.src = '';
+        }
+
+        async function openModalDetailPengajuan(id) {
+            try {
+                const response = await fetch(`/pengajuan/detail/${id}`);
+                if (!response.ok) return;
+
+                const data = await response.json();
+                currentPengajuanData = data;
+
+                document.getElementById('dpNoPengajuan').innerText = data.noPengajuan;
+                document.getElementById('dpTanggal').innerText = data.tanggalPengajuan;
+                document.getElementById('dpPengaju').innerText = `${data.pengaju} (${data.layanan})`;
+                document.getElementById('dpKeperluan').innerText = data.keperluan;
+
+                let badgeClass = 'badge badge-diajukan';
+
+                if (data.status === 'Diserahkan') badgeClass = 'badge badge-diserahkan';
+                else if (data.status === 'Ditolak') badgeClass = 'badge badge-ditolak';
+
+                document.getElementById('dpStatusBadge').innerHTML = `<span class="${badgeClass}">${data.status}</span>`;
+
+                const tolakBox = document.getElementById('dpAlasanTolakContainer');
+
+                if (data.status === 'Ditolak' && data.alasanPenolakan) {
+                    document.getElementById('dpAlasanTolak').innerText = data.alasanPenolakan;
+                    tolakBox.style.display = 'block';
+                } else {
+                    tolakBox.style.display = 'none';
+                }
+
+                const tbody = document.getElementById('dpItemsTableBody');
+                tbody.innerHTML = '';
+
+                data.items.forEach(item => {
+                    const tr = document.createElement('tr');
+                    let extraCols = '';
+
+                    if (!@isPengguna.ToString().ToLowerInvariant()) {
+                        let oldestInfo = '<span style="color:var(--muted);">-</span>';
+
+                        if (item.oldestBatch) {
+                            oldestInfo = `<code>${item.oldestBatch.kodeBatch}</code> (Tgl: ${item.oldestBatch.tanggalMasuk}, Sisa: ${item.oldestBatch.sisaStok})`;
+                        }
+
+                        extraCols = `
+                                    <td><strong>${item.totalStokTersedia}</strong> ${item.satuan}</td>
+                                    <td>${oldestInfo}</td>
+                                `;
+                    }
+
+                    tr.innerHTML = `
+                                <td><strong>${item.namaPerangkat}</strong> (<code>${item.kodePerangkat}</code>)</td>
+                                <td>${item.jumlahDiminta} ${item.satuan}</td>
+                                ${extraCols}
+                            `;
+
+                    tbody.appendChild(tr);
+                });
+
+                const bkBox = document.getElementById('dpBarangKeluarContainer');
+
+                if (data.barangKeluar) {
+                    document.getElementById('bkNoTransaksi').innerText = data.barangKeluar.noTransaksi;
+                    document.getElementById('bkTanggalKeluar').innerText = data.barangKeluar.tanggalKeluar;
+                    document.getElementById('bkFotoImg').src = `/${data.barangKeluar.fotoBuktiPath}`;
+
+                    let batchesHtml = '<strong>Batch Dikeluarkan:</strong><ul style="margin-top:4px; padding-left:1.25rem;">';
+
+                    data.barangKeluar.batches.forEach(b => {
+                        let urutanWarn = b.melanggarUrutan
+                            ? ' <span class="badge badge-keluar" style="font-size:0.7rem;">Bukan Batch Tertua</span>'
+                            : '';
+
+                        batchesHtml += `<li><code>${b.kodeBatch}</code>: <strong>${b.jumlahKeluar} unit</strong> (${b.lokasi})${urutanWarn}</li>`;
+                    });
+
+                    batchesHtml += '</ul>';
+                    document.getElementById('bkBatchesList').innerHTML = batchesHtml;
+                    bkBox.style.display = 'block';
+                } else {
+                    bkBox.style.display = 'none';
+                }
+
+                // Footer dibuat ulang, tetapi tombol Tutup tetap memakai data-modal-close.
+                const footer = document.getElementById('detailModalFooter');
+                footer.innerHTML = '<button type="button" class="btn btn-secondary" data-modal-close>Tutup</button>';
+
+                if (userIsAdmin && data.status === 'Diajukan') {
+                    const btnTolak = document.createElement('button');
+                    btnTolak.className = 'btn btn-danger';
+                    btnTolak.innerText = 'Tolak Pengajuan';
+
+                    btnTolak.onclick = function () {
+                        document.getElementById('modalDetailPengajuan').style.display = 'none';
+                        document.getElementById('tolakPengajuanId').value = data.id;
+                        document.getElementById('modalTolakPengajuan').style.display = 'flex';
+                    };
+
+                    const btnProses = document.createElement('button');
+                    btnProses.className = 'btn btn-primary';
+                    btnProses.innerText = 'Proses Barang Keluar';
+
+                    btnProses.onclick = function () {
+                        document.getElementById('modalDetailPengajuan').style.display = 'none';
+                        openModalProsesKeluar(data);
+                    };
+
+                    footer.appendChild(btnTolak);
+                    footer.appendChild(btnProses);
+                }
+
+                document.getElementById('modalDetailPengajuan').style.display = 'flex';
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function openModalProsesKeluar(data) {
+            document.getElementById('prosesPengajuanId').value = data.id;
+
+            let targetHtml = '';
+
+            data.items.forEach(i => {
+                targetHtml += `<div>&bull; <strong>${i.namaPerangkat}</strong>: Diminta <strong>${i.jumlahDiminta} ${i.satuan}</strong> (Saran batch tertua: <code>${i.oldestBatch ? i.oldestBatch.kodeBatch : 'Tidak ada batch'}</code>)</div>`;
+            });
+
+            document.getElementById('pkTargetItems').innerHTML = targetHtml;
+
+            selectedBatches = [];
+            renderScannedBatches();
+
+            document.getElementById('modalProsesKeluar').style.display = 'flex';
+        }
+
+        async function addScannedBatch() {
+            const input = document.getElementById('scanBatchInput');
+            const code = input.value.trim();
+
+            if (!code) return;
+
+            if (selectedBatches.some(b => b.kodeBatch.toLowerCase() === code.toLowerCase())) {
+                alert(`Batch ${code} sudah ada dalam daftar.`);
+                input.value = '';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/batch/cek/${encodeURIComponent(code)}`);
+
+                if (!response.ok) {
+                    alert('Kode batch tidak ditemukan dalam sistem.');
+                    return;
+                }
+
+                const batchData = await response.json();
+
+                if (batchData.sisaStok <= 0) {
+                    alert(`Batch ${batchData.kodeBatch} stoknya sudah habis (0).`);
+                    return;
+                }
+
+                batchData.jumlahKeluar = 1;
+                selectedBatches.push(batchData);
+                input.value = '';
+                renderScannedBatches();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderScannedBatches() {
+            const tbody = document.getElementById('pkScannedTableBody');
+            tbody.innerHTML = '';
+
+            let hasViolation = false;
+
+            if (selectedBatches.length === 0) {
+                tbody.innerHTML = '<tr id="pkEmptyRow"><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Belum ada batch terpindai. Silakan masukkan kode batch di atas.</td></tr>';
+            } else {
+                selectedBatches.forEach((b, idx) => {
+                    if (!b.isOldest) hasViolation = true;
+
+                    const tr = document.createElement('tr');
+
+                    tr.innerHTML = `
+                                <td>
+                                    <code>${b.kodeBatch}</code>
+                                    ${!b.isOldest ? '<span class="badge badge-keluar" style="display:block; margin-top:2px; font-size:0.7rem;">Bukan Tertua</span>' : ''}
+                                </td>
+                                <td>
+                                    <strong>${b.namaPerangkat}</strong>
+                                    <div style="font-size:0.75rem; color:var(--muted);">${b.namaSumber}</div>
+                                </td>
+                                <td>${b.tanggalMasuk}</td>
+                                <td>
+                                    <input type="hidden" name="Items[${idx}].BatchId" value="${b.id}" />
+                                    <input type="hidden" name="Items[${idx}].MelanggarUrutan" value="${!b.isOldest}" />
+                                    <input type="number" name="Items[${idx}].JumlahKeluar" class="form-control" style="width: 80px;" min="1" max="${b.sisaStok}" value="${b.jumlahKeluar}" onchange="updateBatchQty(${idx}, this.value)" required />
+                                    <small style="color:var(--muted); font-size:0.7rem;">Maks: ${b.sisaStok}</small>
+                                </td>
+                                <td style="text-align:center;">
+                                    <button type="button" class="btn btn-secondary btn-sm" style="color:var(--danger); border-color:var(--danger-soft); padding:0.25rem 0.5rem;" onclick="removeScannedBatch(${idx})">
+                                        Hapus
+                                    </button>
+                                </td>
+                            `;
+
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('pkWarningUrutan').style.display = hasViolation ? 'block' : 'none';
+        }
+
+        function updateBatchQty(idx, val) {
+            if (selectedBatches[idx]) {
+                selectedBatches[idx].jumlahKeluar = parseInt(val, 10);
+            }
+        }
+
+        function removeScannedBatch(idx) {
+            selectedBatches.splice(idx, 1);
+            renderScannedBatches();
+        }
+
+        async function quickCheckBatch() {
+            const input = document.getElementById('quickBatchInput');
+            const code = input.value.trim();
+
+            if (!code) return;
+
+            try {
+                const response = await fetch(`/api/batch/cek/${encodeURIComponent(code)}`);
+
+                if (!response.ok) {
+                    alert('Kode batch tidak ditemukan dalam sistem inventaris.');
+                    return;
+                }
+
+                const b = await response.json();
+
+                alert(`KODE BATCH: ${b.kodeBatch}\nPerangkat: ${b.namaPerangkat} (${b.kodePerangkat})\nSumber: [${b.jenisSumber}] ${b.namaSumber}\nTgl Masuk: ${b.tanggalMasuk}\nLokasi: ${b.namaTempat}\nSisa Stok: ${b.sisaStok} ${b.satuan}\nBatch Tertua? ${b.isOldest ? 'Ya (Sesuai Urutan)' : 'Bukan Tertua (Ada batch lebih lama)'}`);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        @if (openId.HasValue)
+            {
+                <text>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        openModalDetailPengajuan(@openId.Value);
+                    });
+            </text>
+        }
+    </script>
+}

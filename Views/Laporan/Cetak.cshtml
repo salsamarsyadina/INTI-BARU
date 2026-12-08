@@ -1,0 +1,670 @@
+﻿@model Inti.Models.ViewModels.LaporanViewModel
+
+@{
+    Layout = null;
+
+    var bulan = new[]
+    {
+        "Januari", "Februari", "Maret", "April",
+        "Mei", "Juni", "Juli", "Agustus",
+        "September", "Oktober", "November", "Desember"
+    };
+
+    string Tgl(DateTime d) => $"{d.Day} {bulan[d.Month - 1]} {d.Year}";
+    string TglD(DateOnly d) => $"{d.Day} {bulan[d.Month - 1]} {d.Year}";
+
+    var sekarang = DateTime.Now;
+    var tab = Model.ActiveTab;
+
+    var judul = "Laporan Inventaris";
+    var nomor = $"LAP-INVENTARIS/INTI/{sekarang:yyyyMMdd-HHmm}";
+
+    var namaLayanan = ViewBag.NamaLayanan as string ?? "Semua Layanan";
+    var namaPembuat = ViewBag.NamaPembuat as string ?? "-";
+    var peranPembuat = ViewBag.PeranPembuat as string ?? "";
+
+    var periode = "Seluruh periode";
+
+    if (Model.DariTanggal.HasValue || Model.SampaiTanggal.HasValue)
+    {
+        periode =
+            (Model.DariTanggal.HasValue
+                ? TglD(Model.DariTanggal.Value)
+                : "Awal") +
+            " s.d. " +
+            (Model.SampaiTanggal.HasValue
+                ? TglD(Model.SampaiTanggal.Value)
+                : "Sekarang");
+    }
+
+    var posisiStok = Model.SampaiTanggal.HasValue
+        ? TglD(Model.SampaiTanggal.Value)
+        : Tgl(sekarang);
+
+    var kelompokPerangkat = Model.RiwayatList
+        .GroupBy(r => r.JenisPerangkatId)
+        .OrderBy(g => g.First().NamaPerangkat)
+        .ThenBy(g => g.Key)
+        .ToList();
+
+    var jumlahBaris = kelompokPerangkat.Count;
+
+    var query =
+        $"tab=stok&layananId={Model.SelectedLayananId}" +
+        $"&dariTanggal={Model.DariTanggal?.ToString("yyyy-MM-dd")}" +
+        $"&sampaiTanggal={Model.SampaiTanggal?.ToString("yyyy-MM-dd")}";
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@nomor - @judul</title>
+
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            html, body {
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 10.5pt;
+                color: #000;
+                background: #e9ebf0;
+                line-height: 1.35;
+            }
+
+            .toolbar {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                background: #091540;
+                color: #fff;
+                padding: 10px 20px;
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+
+                .toolbar a,
+                .toolbar button {
+                    font: inherit;
+                    font-size: 13px;
+                    font-weight: 600;
+                    border: 0;
+                    border-radius: 6px;
+                    padding: 8px 16px;
+                    cursor: pointer;
+                    text-decoration: none;
+                }
+
+                .toolbar .btn-back {
+                    background: transparent;
+                    color: #fff;
+                    border: 1px solid rgba(255,255,255,.4);
+                }
+
+                .toolbar .btn-print {
+                    background: #fff;
+                    color: #091540;
+                }
+
+                .toolbar .hint {
+                    font-size: 12px;
+                    opacity: .8;
+                    margin-left: auto;
+                }
+
+            .paper {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 18px auto;
+                background: #fff;
+                box-shadow: 0 4px 18px rgba(0,0,0,.18);
+                position: relative;
+            }
+
+            .content {
+                padding: 0 18mm;
+            }
+
+            .kop {
+                padding: 12mm 18mm 4mm;
+                text-align: right;
+            }
+
+                .kop img {
+                    width: 52mm;
+                    height: auto;
+                    display: inline-block;
+                }
+
+            .foot {
+                margin-top: 14mm;
+            }
+
+            .foot-address {
+                text-align: left;
+                margin-left: 118mm;
+                font-size: 6.5pt;
+                line-height: 1.3;
+                color: #222;
+                padding-bottom: 2mm;
+            }
+
+            .foot-bar {
+                display: block;
+                width: 100%;
+                height: 6.7mm;
+            }
+
+            .spacer {
+                display: none;
+            }
+
+            .meta {
+                margin-top: 2mm;
+            }
+
+                .meta table {
+                    border-collapse: collapse;
+                }
+
+                .meta td {
+                    padding: 0 6px 1px 0;
+                    vertical-align: top;
+                }
+
+                .meta .k {
+                    width: 24mm;
+                }
+
+            .judul {
+                text-align: center;
+                margin: 7mm 0 4mm;
+            }
+
+                .judul h1 {
+                    margin: 0;
+                    font-size: 13pt;
+                    text-transform: uppercase;
+                    letter-spacing: .3px;
+                }
+
+                .judul h2 {
+                    margin: 2px 0 0;
+                    font-size: 10.5pt;
+                    font-weight: 600;
+                    color: #333;
+                }
+
+                .judul .garis {
+                    height: 0;
+                    border-top: 2px solid #000;
+                    border-bottom: 0.5px solid #000;
+                    padding-top: 1.2px;
+                    margin-top: 4mm;
+                }
+
+            .filter {
+                font-size: 9.5pt;
+                margin-bottom: 3mm;
+            }
+
+                .filter span {
+                    margin-right: 14px;
+                }
+
+            p.pembuka {
+                text-align: justify;
+                margin: 0 0 4mm;
+            }
+
+            .kelompok {
+                margin-bottom: 5mm;
+                page-break-inside: avoid;
+            }
+
+            .nama-perangkat {
+                font-size: 9.5pt;
+                font-weight: 700;
+                margin: 0 0 1mm;
+            }
+
+            .bidang-layanan {
+                font-size: 8.5pt;
+                margin: 0 0 2mm;
+            }
+
+            table.data {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 8.5pt;
+            }
+
+                table.data th,
+                table.data td {
+                    border: 0.6px solid #000;
+                    padding: 4px 5px;
+                    vertical-align: middle;
+                }
+
+                table.data thead th {
+                    background: #e4e4e4;
+                    text-align: center;
+                    font-weight: 700;
+                }
+
+                table.data thead {
+                    display: table-header-group;
+                }
+
+                table.data tr {
+                    page-break-inside: avoid;
+                }
+
+                table.data td.c {
+                    text-align: center;
+                }
+
+                table.data td.r {
+                    text-align: right;
+                    white-space: nowrap;
+                }
+
+                table.data tr.total td {
+                    font-weight: 700;
+                    background: #f1f1f1;
+                }
+
+            .kosong {
+                text-align: center;
+                padding: 10mm 0 !important;
+                font-style: italic;
+            }
+
+            .ttd {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 9mm;
+                page-break-inside: avoid;
+            }
+
+                .ttd .box {
+                    width: 62mm;
+                    text-align: center;
+                }
+
+                .ttd .ruang {
+                    height: 20mm;
+                }
+
+                .ttd .nama {
+                    font-weight: 700;
+                    text-decoration: underline;
+                }
+
+            .catatan {
+                margin-top: 6mm;
+                font-size: 7.8pt;
+                color: #444;
+            }
+
+            @@page {
+                size: A4;
+                margin: 0;
+            }
+
+            @@media print {
+                body {
+                    background: #fff;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                .toolbar {
+                    display: none !important;
+                }
+
+                .paper {
+                    width: auto;
+                    min-height: 0;
+                    margin: 0;
+                    box-shadow: none;
+                }
+
+                .kop {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    padding: 12mm 18mm 0;
+                    background: #fff;
+                }
+
+                .foot {
+                    position: fixed;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    margin: 0;
+                    background: #fff;
+                }
+
+                .spacer.head {
+                    display: block;
+                    height: 30mm;
+                }
+
+                .spacer.tail {
+                    display: block;
+                    height: 30mm;
+                }
+
+                table.layout {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                    table.layout > thead {
+                        display: table-header-group;
+                    }
+
+                    table.layout > tfoot {
+                        display: table-footer-group;
+                    }
+            }
+
+            @@media screen {
+                table.layout {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <div class="toolbar">
+        <a class="btn-back" href="/laporan?@query">&larr; Kembali</a>
+
+        <button class="btn-print" onclick="window.print()">
+            Cetak / Simpan PDF
+        </button>
+
+        <span class="hint">
+            Untuk PDF: pilih printer "Save as PDF", ukuran A4.
+            Matikan opsi "Headers and footers".
+        </span>
+    </div>
+
+    <div class="paper">
+
+        <div class="kop">
+            <img src="~/images/logo-pertamina-patra-niaga.png"
+                 alt="Pertamina Patra Niaga" />
+        </div>
+
+        <table class="layout">
+            <thead>
+                <tr>
+                    <td>
+                        <div class="spacer head"></div>
+                    </td>
+                </tr>
+            </thead>
+
+            <tfoot>
+                <tr>
+                    <td>
+                        <div class="spacer tail"></div>
+                    </td>
+                </tr>
+            </tfoot>
+
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="content">
+
+                            <div class="meta">
+                                <table>
+                                    <tr>
+                                        <td colspan="3">Plaju, @Tgl(sekarang)</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3">No. @nomor</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="height:3mm;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="k">Lampiran</td>
+                                        <td>:</td>
+                                        <td>@jumlahBaris jenis perangkat</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="k">Perihal</td>
+                                        <td>:</td>
+                                        <td><strong>@judul</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div class="judul">
+                                <h1>Laporan Inventaris</h1>
+                                <h2>
+                                    Inventaris Aset Teknologi Informasi (INTI)
+                                    &mdash; Fungsi IT Refinery Unit III Plaju
+                                </h2>
+                                <div class="garis"></div>
+                            </div>
+
+                            <div class="filter">
+                                <span>
+                                    <strong>Bidang Layanan:</strong>
+                                    @namaLayanan
+                                </span>
+
+                                <span>
+                                    <strong>Periode:</strong>
+                                    @periode
+                                </span>
+                            </div>
+
+                            <div class="filter">
+                                <strong>Posisi stok per:</strong>
+                                @posisiStok
+                            </div>
+
+                            <p class="pembuka">
+                                Berikut disampaikan laporan inventaris aset
+                                teknologi informasi pada Fungsi IT PT Pertamina
+                                Patra Niaga Refinery Unit III Plaju untuk periode
+                                tersebut, sebagaimana tercantum dalam tabel
+                                di bawah ini:
+                            </p>
+
+                            @if (Model.RiwayatList.Count == 0)
+                            {
+                                <table class="data">
+                                    <tbody>
+                                        <tr>
+                                            <td class="kosong">
+                                                Tidak terdapat transaksi barang
+                                                masuk maupun barang keluar pada
+                                                periode yang dipilih.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                @foreach (var kelompok in kelompokPerangkat)
+                                {
+                                    var perangkat = kelompok.First();
+
+                                    var transaksiList = kelompok
+                                        .OrderBy(r => r.Tanggal)
+                                        .ThenBy(r => r.WaktuPencatatan)
+                                        .ThenBy(r => r.JenisTransaksi == Inti.Constants.JenisTransaksi.Masuk ? 0 : 1)
+                                        .ThenBy(r => r.KodeBatch)
+                                        .ToList();
+
+                                    var totalMasuk = transaksiList
+                                        .Where(r => r.JenisTransaksi == Inti.Constants.JenisTransaksi.Masuk)
+                                        .Sum(r => r.Jumlah);
+
+                                    var totalKeluar = transaksiList
+                                        .Where(r => r.JenisTransaksi == Inti.Constants.JenisTransaksi.Keluar)
+                                        .Sum(r => r.Jumlah);
+
+                                    var saldoAkhir = transaksiList.Last().SisaStok;
+                                    var satuan = perangkat.Satuan;
+
+                                    <div class="kelompok">
+
+                                        <div class="nama-perangkat">
+                                            @perangkat.NamaPerangkat
+                                        </div>
+
+                                        <div class="bidang-layanan">
+                                            Bidang Layanan: @perangkat.NamaLayanan
+                                        </div>
+
+                                        <table class="data">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:22mm;">Tanggal</th>
+                                                    <th>Sumber Perolehan</th>
+                                                    <th style="width:19mm;">Masuk</th>
+                                                    <th style="width:19mm;">Keluar</th>
+                                                    <th style="width:22mm;">Sisa</th>
+                                                    <th style="width:30mm;">Penerima</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                @foreach (var r in transaksiList)
+                                                {
+                                                    var transaksiMasuk =
+                                                        r.JenisTransaksi == Inti.Constants.JenisTransaksi.Masuk;
+
+                                                    <tr>
+                                                        <td class="c">
+                                                            @r.Tanggal.ToString("dd/MM/yyyy")
+                                                        </td>
+
+                                                        <td>
+                                                            @(transaksiMasuk
+                                                                ? (string.IsNullOrWhiteSpace(r.NamaSumber) ? "–" : r.NamaSumber)
+                                                                : "–")
+                                                        </td>
+
+                                                        <td class="r">
+                                                            @(transaksiMasuk
+                                                                ? $"{r.Jumlah} {r.Satuan}"
+                                                                : "–")
+                                                        </td>
+
+                                                        <td class="r">
+                                                            @(transaksiMasuk
+                                                                ? "–"
+                                                                : $"{r.Jumlah} {r.Satuan}")
+                                                        </td>
+
+                                                        <td class="r">
+                                                            @r.SisaStok @r.Satuan
+                                                        </td>
+
+                                                        <td>
+                                                            @(transaksiMasuk
+                                                                ? "–"
+                                                                : r.NamaPenerima)
+                                                        </td>
+                                                    </tr>
+                                                }
+
+                                                <tr class="total">
+                                                    <td>Jumlah</td>
+                                                    <td></td>
+                                                    <td class="r">
+                                                        @totalMasuk @satuan
+                                                    </td>
+                                                    <td class="r">
+                                                        @totalKeluar @satuan
+                                                    </td>
+                                                    <td class="r">
+                                                        @saldoAkhir @satuan
+                                                    </td>
+                                                    <td></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                            }
+
+                            <p style="margin: 5mm 0 0;">
+                                Demikian laporan ini disampaikan, atas
+                                perhatiannya diucapkan terima kasih.
+                            </p>
+
+                            <div class="ttd">
+                                <div class="box">
+                                    Mengetahui,<br />
+                                    Pengawas
+
+                                    <div class="ruang"></div>
+
+                                    <span class="nama">
+                                        (............................................)
+                                    </span>
+                                </div>
+
+                                <div class="box">
+                                    Plaju, @Tgl(sekarang)<br />
+                                    Dibuat oleh, @peranPembuat
+
+                                    <div class="ruang"></div>
+
+                                    <span class="nama">@namaPembuat</span>
+                                </div>
+                            </div>
+
+                            <div class="catatan">
+                                Dokumen ini dicetak dari sistem INTI pada
+                                @Tgl(sekarang) pukul @sekarang.ToString("HH:mm") WIB.
+                            </div>
+
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="foot">
+            <div class="foot-address">
+                RU III - Plaju<br />
+                Jl. Beringin I PO BOX 1 Plaju<br />
+                Sumatera Selatan<br />
+                T (0711) 596000, 542220<br />
+                www.pertamina.com
+            </div>
+
+            <img class="foot-bar"
+                 src="~/images/bar-merah.png"
+                 alt="" />
+        </div>
+
+    </div>
+</body>
+</html>

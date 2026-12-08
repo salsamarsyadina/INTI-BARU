@@ -1,0 +1,118 @@
+@using System.Security.Claims
+@using Inti.Constants
+@{
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+    var currentPath = (Context.Request.Path.Value ?? "").ToLowerInvariant();
+}
+
+<aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo-icon">I</div>
+        <div class="sidebar-brand-text">
+            <span class="sidebar-brand-title">INTI</span>
+            <span class="sidebar-brand-subtitle">INVENTARIS TEKNOLOGI INFORMASI</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <!-- 1. MENU UTAMA (All Roles) -->
+        <div class="sidebar-section-title">Menu Utama</div>
+        <a href="/dashboard" class="sidebar-link @(currentPath == "/dashboard" || currentPath == "/" ? "active" : "")">
+            <partial name="_Icon" model="@("dashboard")" />
+            <span>Dashboard</span>
+        </a>
+
+        @if (userRole == Peran.Admin)
+        {
+            <!-- 2. MASTER DATA (Admin) -->
+            <div class="sidebar-section-title">Data Master</div>
+            <a href="/layanan" class="sidebar-link @(currentPath.StartsWith("/layanan") ? "active" : "")">
+                <partial name="_Icon" model="@("layanan")" />
+                <span>Bidang Layanan</span>
+            </a>
+            <a href="/jenis-perangkat" class="sidebar-link @(currentPath.StartsWith("/jenis-perangkat") ? "active" : "")">
+                <partial name="_Icon" model="@("jenis-perangkat")" />
+                <span>Jenis Perangkat</span>
+            </a>
+            <a href="/sumber-perolehan" class="sidebar-link @(currentPath.StartsWith("/sumber-perolehan") ? "active" : "")">
+                <partial name="_Icon" model="@("sumber-perolehan")" />
+                <span>Sumber Perolehan</span>
+            </a>
+            <a href="/tempat-penyimpanan" class="sidebar-link @(currentPath.StartsWith("/tempat-penyimpanan") ? "active" : "")">
+                <partial name="_Icon" model="@("tempat-penyimpanan")" />
+                <span>Tempat Penyimpanan</span>
+            </a>
+
+            <!-- 3. PENGELOLAAN ASET (Admin) -->
+            <div class="sidebar-section-title">Transaksi</div>
+            <a href="/peralatan" class="sidebar-link @(currentPath.StartsWith("/peralatan") ? "active" : "")">
+                <partial name="_Icon" model="@("peralatan")" />
+                <span>Stok & Barang Masuk</span>
+            </a>
+            <a href="/pengajuan" class="sidebar-link @(currentPath.StartsWith("/pengajuan") ? "active" : "")">
+                <partial name="_Icon" model="@("pengajuan")" />
+                <span>Pengajuan & Pengeluaran</span>
+            </a>
+
+            <!-- 4. RIWAYAT & LAPORAN (Admin) -->
+            <div class="sidebar-section-title">Riwayat & Laporan</div>
+            <a href="/riwayat" class="sidebar-link @(currentPath.StartsWith("/riwayat") ? "active" : "")">
+                <partial name="_Icon" model="@("riwayat")" />
+                <span>Riwayat Transaksi</span>
+            </a>
+            <a href="/laporan" class="sidebar-link @(currentPath.StartsWith("/laporan") ? "active" : "")">
+                <partial name="_Icon" model="@("laporan")" />
+                <span>Laporan Inventaris</span>
+            </a>
+
+            <!-- 5. PENGATURAN SISTEM (Admin) -->
+            <div class="sidebar-section-title">Administrasi</div>
+            <a href="/pengguna" class="sidebar-link @(currentPath.StartsWith("/pengguna") ? "active" : "")">
+                <partial name="_Icon" model="@("pengguna")" />
+                <span>Manajemen Pengguna</span>
+            </a>
+        }
+        else if (userRole == Peran.Pengguna)
+        {
+            <!-- PENGAJUAN PERANGKAT (Pengguna / Teknisi Layanan) -->
+            <div class="sidebar-section-title">Pengajuan Perangkat</div>
+            <a href="/stok" class="sidebar-link @(currentPath.StartsWith("/stok") ? "active" : "")">
+                <partial name="_Icon" model="@("jenis-perangkat")" />
+                <span>Stok Perangkat</span>
+            </a>
+            <a href="/pengajuan/buat" class="sidebar-link @(currentPath.StartsWith("/pengajuan/buat") ? "active" : "")">
+                <partial name="_Icon" model="@("plus")" />
+                <span>Buat Pengajuan</span>
+            </a>
+            <a href="/pengajuan" class="sidebar-link @(currentPath == "/pengajuan" ? "active" : "")">
+                <partial name="_Icon" model="@("pengajuan")" />
+                <span>Pengajuan Saya</span>
+            </a>
+        }
+        else if (userRole == Peran.Pengawas)
+        {
+            <!-- PEMANTAUAN ASET (Pengawas) -->
+            <div class="sidebar-section-title">Pemantauan</div>
+            <a href="/peralatan" class="sidebar-link @(currentPath.StartsWith("/peralatan") ? "active" : "")">
+                <partial name="_Icon" model="@("peralatan")" />
+                <span>Data Peralatan</span>
+            </a>
+            <a href="/pengajuan" class="sidebar-link @(currentPath.StartsWith("/pengajuan") ? "active" : "")">
+                <partial name="_Icon" model="@("pengajuan")" />
+                <span>Pengajuan & Keluar</span>
+            </a>
+
+            <!-- RIWAYAT & LAPORAN (Pengawas) -->
+            <div class="sidebar-section-title">Riwayat & Laporan</div>
+            <a href="/riwayat" class="sidebar-link @(currentPath.StartsWith("/riwayat") ? "active" : "")">
+                <partial name="_Icon" model="@("riwayat")" />
+                <span>Riwayat Transaksi</span>
+            </a>
+            <a href="/laporan" class="sidebar-link @(currentPath.StartsWith("/laporan") ? "active" : "")">
+                <partial name="_Icon" model="@("laporan")" />
+                <span>Laporan Inventaris</span>
+            </a>
+        }
+    </nav>
+</aside>
+

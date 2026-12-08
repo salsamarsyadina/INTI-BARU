@@ -1,0 +1,232 @@
+@model List<Inti.Models.Entities.SumberPerolehan>
+@using Inti.Constants
+@{
+    ViewData["Title"] = "";
+    var layananList = ViewBag.LayananList as List<Inti.Models.Entities.Layanan> ?? new();
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Master Sumber Perolehan</h2>
+        <p class="content-desc">Asal perolehan aset inventaris melalui Kontrak Vendor maupun Pembelian Langsung</p>
+    </div>
+    <div class="content-actions">
+        <button type="button" class="btn btn-primary" onclick="openModalTambah()">
+            <partial name="_Icon" model="@("plus")" />
+            <span>Tambah Sumber</span>
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 130px;">Jenis</th>
+                    <th>Nama Sumber</th>
+                    <th>No. Dokumen</th>
+                    <th>Vendor / Penyedia</th>
+                    <th>Layanan</th>
+                    <th>Masa Kontrak</th>
+                    <th style="width: 150px; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <partial name="_Badge" model='("sumber", item.JenisSumber)' />
+                        </td>
+                        <td>
+                            <strong>@item.NamaSumber</strong>
+                            <div style="font-size: 0.775rem; color: var(--muted); margin-top: 2px;">@item.InfoAsal</div>
+                        </td>
+                        <td>@(string.IsNullOrEmpty(item.NomorDokumen) ? "-" : item.NomorDokumen)</td>
+                        <td>@(string.IsNullOrEmpty(item.Vendor) ? "-" : item.Vendor)</td>
+                        <td><span class="badge badge-pengguna">@item.Layanan.NamaLayanan</span></td>
+                        <td>
+                            @if (item.JenisSumber == JenisSumber.Kontrak && item.TanggalMulai.HasValue && item.TanggalBerakhir.HasValue)
+                            {
+                                var years = item.TanggalBerakhir.Value.Year - item.TanggalMulai.Value.Year;
+                                if (years <= 0) years = 1;
+                                <div>@item.TanggalMulai.Value.ToString("dd MMM yyyy") – @item.TanggalBerakhir.Value.ToString("dd MMM yyyy")</div>
+                                <div style="font-size: 0.775rem; color: var(--muted); font-weight: 500;">(@years tahun)</div>
+                            }
+                            else
+                            {
+                                <span style="color: var(--muted);">-</span>
+                            }
+                        </td>
+
+                        <td style="text-align: center; white-space: nowrap;">
+                            <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        data-id="@item.Id"
+                                        data-jenis="@item.JenisSumber"
+                                        data-nama="@item.NamaSumber"
+                                        data-nodok="@item.NomorDokumen"
+                                        data-info="@item.InfoAsal"
+                                        data-vendor="@item.Vendor"
+                                        data-layanan="@item.LayananId"
+                                        data-mulai="@(item.TanggalMulai?.ToString("yyyy-MM-dd") ?? "")"
+                                        data-berakhir="@(item.TanggalBerakhir?.ToString("yyyy-MM-dd") ?? "")"
+                                        onclick="openModalEdit(this)">
+                                    Edit
+                                </button>
+
+                                <form asp-action="Hapus" method="post"
+                                      style="margin: 0;"
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus sumber perolehan ini?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            style="color:var(--danger); border-color:var(--danger-soft);">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Form Sumber Perolehan -->
+<div class="modal-backdrop" id="modalSumber" style="display: none;">
+    <div class="modal-dialog">
+        <form asp-action="Simpan" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="sumberId" value="0" />
+
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Tambah Sumber Perolehan</h3>
+                <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                    <partial name="_Icon" model="@("close")" />
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Jenis Sumber Perolehan</label>
+                    <select name="jenisSumber" id="jenisSumber" class="form-select" onchange="toggleKontrakFields()" required>
+                        <option value="@JenisSumber.Kontrak">Kontrak</option>
+                        <option value="@JenisSumber.PembelianAset">Pembelian Aset</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Bidang Layanan IT</label>
+                    <select name="layananId" id="layananId" class="form-select" required>
+                        <option value="">Pilih Layanan</option>
+                        @foreach (var l in layananList)
+                        {
+                            <option value="@l.Id">@l.NamaLayanan (@l.KodeAwalan)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama Sumber / Pengadaan</label>
+                    <input type="text" name="namaSumber" id="namaSumber" class="form-control" placeholder="Contoh: Kontrak Pemeliharaan Jaringan 2026" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nomor Dokumen (Kontrak / PO / BAST)</label>
+                    <input type="text" name="nomorDokumen" id="nomorDokumen" class="form-control" placeholder="Contoh: KTR-IT-2026-001" />
+                </div>
+
+                <div class="form-group" id="vendorContainer">
+                    <label class="form-label">Vendor / Perusahaan Penyedia</label>
+                    <input type="text" name="vendor" id="vendor" class="form-control" placeholder="Contoh: PT Sinergi Jaringan Prima" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Info Asal / Anggaran</label>
+                    <input type="text" name="infoAsal" id="infoAsal" class="form-control" placeholder="Contoh: Pengadaan Multiyears Capex IT RU III" required />
+                </div>
+
+                <div id="kontrakDateContainer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Tanggal Mulai Kontrak</label>
+                        <input type="date" name="tanggalMulai" id="tanggalMulai" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tanggal Berakhir Kontrak</label>
+                        <input type="date" name="tanggalBerakhir" id="tanggalBerakhir" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Sumber</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleKontrakFields() {
+            const jenis = document.getElementById('jenisSumber').value;
+            const container = document.getElementById('kontrakDateContainer');
+            const tglMulai = document.getElementById('tanggalMulai');
+            const tglBerakhir = document.getElementById('tanggalBerakhir');
+            const vendorContainer = document.getElementById('vendorContainer');
+
+            if (jenis === '@JenisSumber.Kontrak') {
+                vendorContainer.style.display = '';
+                container.style.display = 'grid';
+                tglMulai.required = true;
+                tglBerakhir.required = true;
+            } else {
+                // Pembelian Aset: tidak ada vendor dan tidak ada tanggal kontrak
+                vendorContainer.style.display = 'none';
+                document.getElementById('vendor').value = '';
+                container.style.display = 'none';
+                tglMulai.required = false;
+                tglBerakhir.required = false;
+                tglMulai.value = '';
+                tglBerakhir.value = '';
+            }
+        }
+
+        function openModalTambah() {
+            document.getElementById('sumberId').value = '0';
+            document.getElementById('modalTitle').innerText = 'Tambah Sumber Perolehan';
+            document.getElementById('jenisSumber').value = '@JenisSumber.Kontrak';
+            document.getElementById('layananId').value = '';
+            document.getElementById('namaSumber').value = '';
+            document.getElementById('nomorDokumen').value = '';
+            document.getElementById('vendor').value = '';
+            document.getElementById('infoAsal').value = '';
+            document.getElementById('tanggalMulai').value = '';
+            document.getElementById('tanggalBerakhir').value = '';
+            toggleKontrakFields();
+            document.getElementById('modalSumber').style.display = 'flex';
+        }
+
+        function openModalEdit(btn) {
+            const d = btn.dataset;
+            document.getElementById('sumberId').value = d.id;
+            document.getElementById('modalTitle').innerText = 'Edit Sumber Perolehan';
+            document.getElementById('jenisSumber').value = d.jenis;
+            document.getElementById('layananId').value = d.layanan;
+            document.getElementById('namaSumber').value = d.nama || '';
+            document.getElementById('nomorDokumen').value = d.nodok || '';
+            document.getElementById('vendor').value = d.vendor || '';
+            document.getElementById('infoAsal').value = d.info || '';
+            document.getElementById('tanggalMulai').value = d.mulai || '';
+            document.getElementById('tanggalBerakhir').value = d.berakhir || '';
+            toggleKontrakFields();
+            document.getElementById('modalSumber').style.display = 'flex';
+        }
+    </script>
+}
+

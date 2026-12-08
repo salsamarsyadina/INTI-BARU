@@ -1,0 +1,159 @@
+@model List<Inti.Models.Entities.Layanan>
+
+@{
+    ViewData["Title"] = "";
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Bidang Layanan IT</h2>
+        <p class="content-desc">Daftar Bidang layanan teknologi informasi</p>
+    </div>
+    <div class="content-actions">
+        <button type="button" class="btn btn-primary" onclick="openModalTambah()">
+            <partial name="_Icon" model="@("plus")" />
+            <span>Tambah Layanan</span>
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">No</th>
+                    <th style="width: 100px;">Kode</th>
+                    <th>Nama Layanan</th>
+                    <th>Keterangan</th>
+                    <th style="width: 160px;">Jenis Perangkat</th>
+                    <th style="width: 160px; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int no = 1;
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@(no++)</td>
+                        <td>
+                            <span class="badge badge-diajukan" style="font-size: 0.85rem; font-family: monospace;">
+                                @item.KodeAwalan
+                            </span>
+                        </td>
+                        <td><strong>@item.NamaLayanan</strong></td>
+                        <td>@(string.IsNullOrEmpty(item.Keterangan) ? "-" : item.Keterangan)</td>
+                        <td>
+                            <span class="badge badge-pengguna">
+                                @item.JenisPerangkatList.Count Perangkat
+                            </span>
+                        </td>
+                        <td style="text-align: right;">
+                            <button type="button"
+                                    class="btn btn-secondary btn-sm"
+                                    onclick="openModalEdit(@item.Id, '@item.KodeAwalan', '@item.NamaLayanan', '@item.Keterangan')">
+                                Edit
+                            </button>
+
+                            <form asp-action="Hapus"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus layanan ini?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-secondary btn-sm"
+                                        style="color:var(--danger); border-color:var(--danger-soft);">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Form Layanan -->
+<div class="modal-backdrop" id="modalLayanan" style="display: none;">
+    <div class="modal-dialog">
+        <form asp-action="Simpan" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="layananId" value="0" />
+
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Tambah Layanan Baru</h3>
+                <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                    <partial name="_Icon" model="@("close")" />
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Kode Layanan</label>
+                    <input type="text"
+                           name="kodeAwalan"
+                           id="kodeAwalan"
+                           class="form-control"
+                           maxlength="4"
+                           placeholder="Contoh: JD, CT, SV"
+                           required
+                    <small style="color:var(--muted); font-size:0.75rem;">
+                        Digunakan sebagai kode jenis perangkat (contoh: JD-001).
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama Layanan</label>
+                    <input type="text"
+                           name="namaLayanan"
+                           id="namaLayanan"
+                           class="form-control"
+                           placeholder="Contoh: Jaringan Data"
+                           required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Keterangan (Opsional)</label>
+                    <textarea name="keterangan"
+                              id="keterangan"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Deskripsi tugas dan cakupan layanan"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openModalTambah() {
+            document.getElementById('layananId').value = '0';
+            document.getElementById('modalTitle').innerText = 'Tambah Layanan Baru';
+            document.getElementById('kodeAwalan').value = '';
+            document.getElementById('namaLayanan').value = '';
+            document.getElementById('keterangan').value = '';
+            document.getElementById('modalLayanan').style.display = 'flex';
+        }
+
+        function openModalEdit(id, kode, nama, ket) {
+            document.getElementById('layananId').value = id;
+            document.getElementById('modalTitle').innerText = 'Edit Layanan IT';
+            document.getElementById('kodeAwalan').value = kode;
+            document.getElementById('namaLayanan').value = nama;
+            document.getElementById('keterangan').value = ket || '';
+            document.getElementById('modalLayanan').style.display = 'flex';
+        }
+    </script>
+}

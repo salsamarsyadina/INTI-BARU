@@ -1,0 +1,603 @@
+
+@model List<Inti.Models.ViewModels.PeralatanListItemDto>
+@using Inti.Constants
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "";
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+    var isAdmin = userRole == Peran.Admin;
+
+    var layananList = ViewBag.LayananList as List<Inti.Models.Entities.Layanan> ?? new();
+    var jenisList = ViewBag.JenisPerangkatList as List<Inti.Models.Entities.JenisPerangkat> ?? new();
+    var sumberList = ViewBag.SumberList as List<Inti.Models.Entities.SumberPerolehan> ?? new();
+    var tempatList = ViewBag.TempatList as List<Inti.Models.Entities.TempatPenyimpanan> ?? new();
+
+    var selectedLayananId = ViewBag.SelectedLayananId as int?;
+    var selectedJenisSumber = ViewBag.SelectedJenisSumber as string;
+    var search = ViewBag.Search as string;
+    var newBatchId = TempData["NewBatchId"] as int?;
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Stok & Barang Masuk</h2>
+        <p class="content-desc">Daftar Stok Perangkat serta penerimaan batch barang masuk</p>
+    </div>
+    @if (isAdmin)
+    {
+        <div class="content-actions">
+            <button type="button" class="btn btn-primary" onclick="openModalBarangMasuk()">
+                <partial name="_Icon" model="@("plus")" />
+                <span>Catat Barang Masuk</span>
+            </button>
+        </div>
+    }
+</div>
+
+<!-- Filter Bar -->
+<div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+    <form method="get" action="/peralatan" class="filter-bar" style="margin-bottom: 0;">
+        <input type="text" name="search" value="@search" placeholder="Cari..." class="form-control search-input" />
+
+        <select name="layananId" class="form-select" style="max-width: 200px;">
+            <option value="">Semua Layanan</option>
+            @foreach (var l in layananList)
+            {
+                <option value="@l.Id" selected="@(selectedLayananId == l.Id)">@l.NamaLayanan</option>
+            }
+        </select>
+
+        <select name="jenisSumber" class="form-select" style="max-width: 180px;">
+            <option value="">Semua Sumber</option>
+            <option value="@JenisSumber.Kontrak" selected="@(selectedJenisSumber == JenisSumber.Kontrak)">Kontrak</option>
+            <option value="@JenisSumber.PembelianAset" selected="@(selectedJenisSumber == JenisSumber.PembelianAset)">Pembelian</option>
+        </select>
+
+        <button type="submit" class="btn btn-secondary btn-sm" style="height: 38px;">
+            <partial name="_Icon" model="@("search")" />
+            <span>Filter</span>
+        </button>
+
+        @if (!string.IsNullOrEmpty(search) || selectedLayananId.HasValue || !string.IsNullOrEmpty(selectedJenisSumber))
+        {
+            <a href="/peralatan" class="btn btn-secondary btn-sm" style="height: 38px;">Reset</a>
+        }
+    </form>
+</div>
+
+<!-- Equipment Table -->
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 100px;">Kode</th>
+                    <th>Nama Perangkat</th>
+                    <th>Bidang Layanan</th>
+                    <th>Sumber Perolehan</th>
+                    <th style="width: 130px;">Stok</th>
+                    <th style="width: 110px;">Batch Aktif</th>
+                    <th style="width: 120px; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding: 3rem 1rem; color:var(--muted);">
+                            Tidak ada data peralatan yang sesuai dengan filter pencarian.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><code>@item.KodePerangkat</code></td>
+                        <td><strong>@item.NamaPerangkat</strong></td>
+                        <td><span class="badge badge-pengguna">@item.NamaLayanan</span></td>
+                        <td>
+                            <div style="font-weight: 600; font-size: 0.875rem;">@item.NamaSumber</div>
+                            <partial name="_Badge" model='("sumber", item.JenisSumber)' />
+                        </td>
+                        <td>
+                            @if (item.TotalSisaStok > 0)
+                            {
+                                <span class="badge badge-diserahkan" style="font-size:0.85rem;">@item.TotalSisaStok @item.Satuan</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-ditolak" style="font-size:0.85rem;">Habis (0)</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge badge-diajukan">@item.BatchAktifCount Batch</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="openModalDetail(@item.Id)">
+                                Detail
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Detail Peralatan -->
+<div class="modal-backdrop" id="modalDetail" style="display: none;">
+    <div class="modal-dialog" style="max-width: 750px;">
+        <div class="modal-header">
+            <h3 class="modal-title" id="detailTitle">Detail Peralatan & Batch</h3>
+            <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                <partial name="_Icon" model="@("close")" />
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="background: var(--bg); padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
+                    <span style="font-size:0.75rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Informasi Perangkat</span>
+                    <h4 id="detailPerangkatNama" style="font-size: 1.1rem; margin: 0.35rem 0 0.25rem 0;">-</h4>
+                    <p style="font-size: 0.85rem; color: var(--muted);" id="detailPerangkatMeta">-</p>
+                    <div style="margin-top: 0.75rem;">
+                        <span style="font-size: 0.8rem; color: var(--muted);">Total Stok Saat Ini:</span>
+                        <strong id="detailTotalStok" style="font-size: 1.1rem; color: var(--ok); display: block;">0</strong>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg); padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
+                    <span style="font-size:0.75rem; text-transform:uppercase; color:var(--muted); font-weight:700;">Informasi Sumber Perolehan</span>
+                    <h4 id="detailSumberNama" style="font-size: 1.1rem; margin: 0.35rem 0 0.25rem 0;">-</h4>
+                    <p style="font-size: 0.85rem; color: var(--muted);" id="detailSumberMeta">-</p>
+                    <p style="font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem;" id="detailSumberKontrak"></p>
+                </div>
+            </div>
+
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem;">Daftar Batch Masuk (Stok Tersimpan)</h4>
+            <div class="table-container" style="max-height: 240px; overflow-y: auto;">
+                <table class="table" style="font-size: 0.825rem;">
+                    <thead>
+                        <tr>
+                            <th>Kode Batch</th>
+                            <th>Tgl Masuk</th>
+                            <th>Lokasi</th>
+                            <th>No. Dokumen</th>
+                            <th>Masuk / Sisa</th>
+                            <th style="text-align:center;">Foto</th>
+                            <th style="width: 80px; text-align: center;">Label</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailBatchTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            @if (isAdmin)
+            {
+                <button type="button" class="btn btn-primary" id="btnBarangMasukPreselected">
+                    <partial name="_Icon" model="@("plus")" />
+                    <span>Catat Barang Masuk di Sini</span>
+                </button>
+            }
+            <button type="button" class="btn btn-secondary" data-modal-close>Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Catat Barang Masuk (Admin Only) -->
+@if (isAdmin)
+{
+    <div class="modal-backdrop" id="modalBarangMasuk" style="display: none;">
+        <div class="modal-dialog" style="max-width: 650px;">
+            <form asp-action="CatatBarangMasuk" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <h3 class="modal-title">Catat Barang Masuk</h3>
+                    <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                        <partial name="_Icon" model="@("close")" />
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Jenis Perangkat</label>
+                        <select name="JenisPerangkatId" id="bmJenisPerangkat" class="form-select" required>
+                            <option value="">Pilih Jenis Perangkat</option>
+                            @foreach (var j in jenisList)
+                            {
+                                <option value="@j.Id">@j.KodePerangkat - @j.NamaPerangkat (@j.Satuan)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Sumber Perolehan</label>
+                        <select name="SumberPerolehanId" id="bmSumberPerolehan" class="form-select" required>
+                            <option value="">Pilih Sumber Perolehan</option>
+                            @foreach (var s in sumberList)
+                            {
+                                <option value="@s.Id">[@s.JenisSumber] @s.NamaSumber</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Tanggal Masuk</label>
+                            <input type="date" name="TanggalMasuk" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Jumlah Masuk</label>
+                            <input type="number" name="JumlahMasuk" class="form-control" min="1" required />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tempat Penyimpanan (Lokasi / Rak)</label>
+                        <select name="TempatPenyimpananId" class="form-select" required>
+                            <option value="">Pilih Lokasi Penyimpanan</option>
+                            @foreach (var t in tempatList)
+                            {
+                                <option value="@t.Id">@t.NamaTempat</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nomor Dokumen Penerimaan / BAST / DO (Opsional)</label>
+                        <input type="text" name="NoDokumen" class="form-control" placeholder="Contoh: BAST-2026-0045" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Foto Perangkat</label>
+                        <input type="file" name="FotoAlat" class="form-control" accept="image/png, image/jpeg, image/webp" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Catatan Tambahan (Opsional)</label>
+                        <textarea name="Catatan" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<!-- Modal Cetak Label QR -->
+<div class="modal-backdrop" id="modalLabelQr" style="display: none;">
+    <div class="modal-dialog" style="max-width: 440px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Label QR Batch Aset</h3>
+            <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                <partial name="_Icon" model="@("close")" />
+            </button>
+        </div>
+
+        <div class="modal-body" style="display:flex; justify-content:center;">
+            <div class="qr-label-card" id="printableQrCard">
+                <div style="font-size: 0.75rem; text-transform:uppercase; font-weight:700; letter-spacing:0.5px; color:#0B2A5B;">
+                    INTI &bull; RU III PLAJU
+                </div>
+
+                <div id="labelPerangkatNama" style="font-size: 0.95rem; font-weight:800; margin-top: 4px;">-</div>
+                <div id="labelPerangkatKode" style="font-size: 0.75rem; color:#64718A;">-</div>
+
+                <div id="labelQrSvgContainer" style="margin: 0.75rem auto; display:flex; justify-content:center;"></div>
+
+                <div style="font-family: monospace; font-size: 1.1rem; font-weight:800; letter-spacing:1px;" id="labelKodeBatch">-</div>
+
+                <div style="border-top: 1px dashed #CBD5E1; margin: 0.75rem 0; padding-top: 0.5rem; font-size: 0.75rem; text-align: left; line-height:1.5;">
+                    <div><strong>Sumber:</strong> <span id="labelSumberNama">-</span></div>
+                    <div><strong>Tgl Masuk:</strong> <span id="labelTglMasuk">-</span></div>
+                    <div><strong>Lokasi:</strong> <span id="labelLokasi">-</span></div>
+                    <div><strong>Jumlah:</strong> <span id="labelJumlah">-</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer" style="display:flex; justify-content:center; gap:0.5rem;">
+            <button type="button" class="btn btn-primary" onclick="printQrLabel()">
+                <partial name="_Icon" model="@("printer")" />
+                <span>Cetak</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" onclick="downloadLabelPng()">
+                <partial name="_Icon" model="@("download")" />
+                <span>Unduh PNG</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentDetailPeralatan = null;
+        let currentLabelData = null;
+
+        async function openModalDetail(id) {
+            try {
+                const response = await fetch(`/peralatan/detail/${id}`);
+                if (!response.ok) return;
+
+                const data = await response.json();
+                currentDetailPeralatan = data;
+
+                document.getElementById('detailPerangkatNama').innerText = data.namaPerangkat;
+                document.getElementById('detailPerangkatMeta').innerText =
+                    `${data.kodePerangkat} &bull; ${data.merek || '-'} &bull; Layanan: ${data.namaLayanan}`;
+                document.getElementById('detailTotalStok').innerText = data.totalStok;
+
+                document.getElementById('detailSumberNama').innerText = data.namaSumber;
+                document.getElementById('detailSumberMeta').innerText =
+                    `[${data.jenisSumber}] No: ${data.nomorDokumen || '-'} &bull; Vendor: ${data.vendor || '-'}`;
+
+                if (data.jenisSumber === 'Kontrak' && data.tanggalMulai) {
+                    document.getElementById('detailSumberKontrak').innerText =
+                        `Periode: ${data.tanggalMulai} s/d ${data.tanggalBerakhir}`;
+                } else {
+                    document.getElementById('detailSumberKontrak').innerText = '';
+                }
+
+                const tbody = document.getElementById('detailBatchTableBody');
+                tbody.innerHTML = '';
+
+                if (data.batches.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:1rem;">Belum ada batch barang masuk untuk kombinasi ini.</td></tr>';
+                } else {
+                    data.batches.forEach(b => {
+                        const tr = document.createElement('tr');
+
+                        const fotoHtml = b.fotoPath
+                            ? `<a href="/${b.fotoPath.replace(/^\/+/, '')}" target="_blank">
+                       <img src="/${b.fotoPath.replace(/^\/+/, '')}"
+                            alt="Foto ${b.kodeBatch}"
+                            style="width:60px; height:60px; object-fit:cover; border-radius:6px; border:1px solid var(--border);">
+                   </a>`
+                            : `<span style="color:var(--muted);">-</span>`;
+
+                        tr.innerHTML = `
+                <td><code>${b.kodeBatch}</code></td>
+                <td>${b.tanggalMasuk}</td>
+                <td>${b.namaTempat}</td>
+                <td>${b.noDokumen || '-'}</td>
+                <td><strong>${b.jumlahMasuk}</strong> / <span style="color:var(--ok); font-weight:600;">${b.sisaStok}</span></td>
+                <td style="text-align:center;">${fotoHtml}</td>
+                <td style="text-align:center;">
+                    <button type="button" class="btn btn-secondary btn-sm"
+                            style="padding:0.25rem 0.5rem;"
+                            onclick="showQrLabel(${b.id})">
+                        Label
+                    </button>
+                </td>
+            `;
+
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                const btnPre = document.getElementById('btnBarangMasukPreselected');
+
+                if (btnPre) {
+                    btnPre.onclick = function () {
+                        document.getElementById('modalDetail').style.display = 'none';
+                        openModalBarangMasuk(data.jenisPerangkatId, data.sumberPerolehanId);
+                    };
+                }
+
+                document.getElementById('modalDetail').style.display = 'flex';
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function openModalBarangMasuk(jenisId, sumberId) {
+            const m = document.getElementById('modalBarangMasuk');
+            if (!m) return;
+
+            if (jenisId) {
+                document.getElementById('bmJenisPerangkat').value = jenisId;
+            }
+
+            if (sumberId) {
+                document.getElementById('bmSumberPerolehan').value = sumberId;
+            }
+
+            m.style.display = 'flex';
+        }
+
+        async function showQrLabel(batchId) {
+            try {
+                const response = await fetch(`/peralatan/batch-label/${batchId}`);
+                if (!response.ok) return;
+
+                const d = await response.json();
+                currentLabelData = d;
+
+                document.getElementById('labelPerangkatNama').innerText = d.namaPerangkat;
+                document.getElementById('labelPerangkatKode').innerText = d.kodePerangkat;
+                document.getElementById('labelKodeBatch').innerText = d.kodeBatch;
+                document.getElementById('labelQrSvgContainer').innerHTML = d.svgQr;
+
+                document.getElementById('labelSumberNama').innerText =
+                    `[${d.jenisSumber}] ${d.namaSumber}`;
+
+                document.getElementById('labelTglMasuk').innerText = d.tanggalMasuk;
+                document.getElementById('labelLokasi').innerText = d.namaTempat;
+                document.getElementById('labelJumlah').innerText =
+                    `${d.jumlahMasuk} ${d.satuan} (Sisa: ${d.sisaStok})`;
+
+                document.getElementById('modalLabelQr').style.display = 'flex';
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Membuat gambar khusus QR Code dan Kode Batch
+        async function createHighResLabelCanvas(scale = 3) {
+            if (!currentLabelData) return null;
+
+            const width = 300 * scale;
+            const height = 340 * scale;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+
+            const svgElem = document.querySelector('#labelQrSvgContainer svg');
+
+            if (!svgElem) {
+                alert('QR Code tidak ditemukan.');
+                return null;
+            }
+
+            const svgString = new XMLSerializer().serializeToString(svgElem);
+            const svgBlob = new Blob([svgString], {
+                type: 'image/svg+xml;charset=utf-8'
+            });
+
+            const blobUrl = URL.createObjectURL(svgBlob);
+
+            try {
+                const img = new Image();
+
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = blobUrl;
+                });
+
+                const qrSize = 240 * scale;
+                const qrX = (width - qrSize) / 2;
+                const qrY = 15 * scale;
+
+                ctx.drawImage(img, qrX, qrY, qrSize, qrSize);
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#0B2A5B';
+                ctx.font = `bold ${18 * scale}px "Courier New", monospace`;
+
+                ctx.fillText(
+                    currentLabelData.kodeBatch,
+                    width / 2,
+                    290 * scale
+                );
+
+                return canvas;
+
+            } catch (err) {
+                console.error('Gagal membuat gambar QR:', err);
+                alert('Gagal membuat gambar QR Code.');
+                return null;
+
+            } finally {
+                URL.revokeObjectURL(blobUrl);
+            }
+        }
+
+        // Unduh label dalam bentuk PNG
+        async function downloadLabelPng() {
+            if (!currentLabelData) return;
+
+            const canvas = await createHighResLabelCanvas(3);
+            if (!canvas) return;
+
+            const link = document.createElement('a');
+            link.download = `Label_${currentLabelData.kodeBatch}.png`;
+            link.href = canvas.toDataURL('image/png');
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Cetak langsung hanya QR Code dan Kode Batch
+        async function printQrLabel() {
+            if (!currentLabelData) return;
+
+            const printWindow = window.open('', '_blank');
+
+            if (!printWindow) {
+                alert('Izinkan pop-up browser untuk mencetak label.');
+                return;
+            }
+
+            const canvas = await createHighResLabelCanvas(3);
+
+            if (!canvas) {
+                printWindow.close();
+                return;
+            }
+
+            const imageUrl = canvas.toDataURL('image/png');
+            const doc = printWindow.document;
+
+            doc.title = 'Cetak Label QR';
+
+            const style = doc.createElement('style');
+
+            style.textContent = `
+                @@page {
+                    margin: 10mm;
+                }
+
+                body {
+                    margin: 0;
+                    padding: 10mm;
+                    display: flex;
+                    justify-content: center;
+                    align-items: flex-start;
+                    background: white;
+                }
+
+                img {
+                    width: 75mm;
+                    height: auto;
+                    display: block;
+                }
+            `;
+
+            doc.head.appendChild(style);
+
+            const img = doc.createElement('img');
+            img.alt = 'Label QR';
+
+            img.onload = function () {
+                printWindow.focus();
+                printWindow.print();
+            };
+
+            img.src = imageUrl;
+            doc.body.appendChild(img);
+
+            printWindow.onafterprint = function () {
+                printWindow.close();
+            };
+        }
+
+        // Jika baru selesai catat barang masuk, buka label langsung
+        @if (newBatchId.HasValue)
+        {
+            <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                showQrLabel(@newBatchId.Value);
+            });
+            </text>
+        }
+    </script>
+}

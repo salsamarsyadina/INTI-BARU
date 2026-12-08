@@ -1,0 +1,132 @@
+@{
+    ViewData["Title"] = "";
+    var perangkatList = ViewBag.PerangkatList as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Buat Pengajuan Perangkat</h2>
+        <p class="content-desc">Ajukan permintaan perangkat IT untuk keperluan operasional atau pemeliharaan layanan</p>
+    </div>
+    <div class="content-actions">
+        <a href="/pengajuan" class="btn btn-secondary">
+            Kembali ke Pengajuan Saya
+        </a>
+    </div>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form asp-action="Create" method="post" id="formPengajuan">
+        @Html.AntiForgeryToken()
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Nama Teknisi (Pengaju)</label>
+                <input type="text" class="form-control" value="@ViewBag.TeknisiName" readonly />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Bidang Layanan</label>
+                <input type="text" class="form-control" value="@ViewBag.NamaLayanan" readonly />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Keperluan Pengajuan (Wajib)</label>
+            <textarea name="Keperluan" class="form-control" rows="3" placeholder="Jelaskan kebutuhan pengajuan perangkat, lokasi pemasangan, atau alasan penggantian alat..." required></textarea>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 1.5rem 0;" />
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+            <h4 style="font-size: 1.05rem; font-weight: 700;">Daftar Perangkat yang Diminta</h4>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addRow()">
+                <partial name="_Icon" model="@("plus")" />
+                <span>Tambah Perangkat</span>
+            </button>
+        </div>
+
+        <div id="itemsContainer" style="display:flex; flex-direction:column; gap: 0.85rem; margin-bottom: 1.75rem;">
+            <!-- Dynamic rows will be inserted here -->
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap: 0.75rem; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+            <a href="/pengajuan" class="btn btn-secondary">Batal</a>
+            <button type="submit" class="btn btn-primary">
+                Kirim Pengajuan
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const perangkatData = [
+            @foreach (var p in perangkatList)
+            {
+                <text>{ id: @p.Id, kode: "@p.KodePerangkat", nama: "@p.NamaPerangkat", satuan: "@p.Satuan", stok: @p.TotalStok },</text>
+            }
+        ];
+
+        let rowIndex = 0;
+
+        function addRow() {
+            const container = document.getElementById('itemsContainer');
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'item-row';
+            rowDiv.id = `itemRow_${rowIndex}`;
+            rowDiv.style = "display: flex; gap: 0.75rem; align-items: flex-end; background: var(--bg); padding: 0.85rem; border-radius: 8px; border: 1px solid var(--border);";
+
+            let optionsHtml = '<option value="">-- Pilih Jenis Perangkat --</option>';
+            perangkatData.forEach(p => {
+                const disabled = p.stok <= 0 ? 'disabled' : '';
+                const label = `${p.kode} - ${p.nama} (Stok: ${p.stok} ${p.satuan})`;
+                optionsHtml += `<option value="${p.id}" data-stok="${p.stok}" data-satuan="${p.satuan}" ${disabled}>${label}</option>`;
+            });
+
+            rowDiv.innerHTML = `
+                <div style="flex: 2;">
+                    <label class="form-label" style="font-size:0.775rem;">Perangkat</label>
+                    <select name="Items[${rowIndex}].JenisPerangkatId" class="form-select perangkat-select" onchange="onPerangkatSelected(this, ${rowIndex})" required>
+                        ${optionsHtml}
+                    </select>
+                </div>
+                <div style="flex: 1; max-width: 140px;">
+                    <label class="form-label" style="font-size:0.775rem;">Jumlah</label>
+                    <input type="number" name="Items[${rowIndex}].JumlahDiminta" id="qty_${rowIndex}" class="form-control" min="1" max="1" placeholder="Jumlah" required />
+                </div>
+                <div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="removeRow(${rowIndex})" style="height: 38px; color:var(--danger); border-color:var(--danger-soft);">
+                        Hapus
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(rowDiv);
+            rowIndex++;
+        }
+
+        function removeRow(idx) {
+            const row = document.getElementById(`itemRow_${idx}`);
+            if (row) row.remove();
+        }
+
+        function onPerangkatSelected(selectElem, idx) {
+            const selectedOpt = selectElem.options[selectElem.selectedIndex];
+            const maxStok = parseInt(selectedOpt.getAttribute('data-stok') || '0', 10);
+            const qtyInput = document.getElementById(`qty_${idx}`);
+            if (qtyInput) {
+                qtyInput.max = maxStok;
+                if (maxStok > 0 && (!qtyInput.value || parseInt(qtyInput.value, 10) > maxStok)) {
+                    qtyInput.value = 1;
+                }
+            }
+        }
+
+        // Add 1 default row on load
+        document.addEventListener('DOMContentLoaded', function () {
+            addRow();
+        });
+    </script>
+}
+

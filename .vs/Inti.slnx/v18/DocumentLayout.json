@@ -1,0 +1,596 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\xampp\\htdocs\\inti\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\sumberperolehan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\sumberperolehan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\pengajuan\\stokperangkat.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\pengajuan\\stokperangkat.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\shared\\_sidebar.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\shared\\_sidebar.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\pengajuan\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\pengajuan\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\riwayat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\riwayat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\pengajuan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\pengajuan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\laporan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\laporan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\controllers\\laporancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:controllers\\laporancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\laporan\\cetak.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\laporan\\cetak.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\models\\viewmodels\\laporanviewmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:models\\viewmodels\\laporanviewmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\models\\viewmodels\\riwayatviewmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:models\\viewmodels\\riwayatviewmodels.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\peralatan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\peralatan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\services\\filestorageservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:services\\filestorageservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\controllers\\peralatancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:controllers\\peralatancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\peralatan\\scan.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\peralatan\\scan.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\dashboard\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\dashboard\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\jenisperangkat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\jenisperangkat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\pengguna\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\pengguna\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\controllers\\sumberperolehancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:controllers\\sumberperolehancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\controllers\\jenisperangkatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:controllers\\jenisperangkatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\data\\seeders\\dbseeder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:data\\seeders\\dbseeder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\inti.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:inti.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\tempatpenyimpanan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\tempatpenyimpanan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\layanan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\layanan\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\inti.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:inti.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\models\\entities\\layanan.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:models\\entities\\layanan.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\controllers\\layanancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:controllers\\layanancontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\views\\account\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:views\\account\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|c:\\xampp\\htdocs\\inti\\services\\qrservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E1171BB4-0576-7131-B2B7-E315A875CB41}|Inti.csproj|solutionrelative:services\\qrservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andreansyah\\AppData\\Local\\Temp\\.vsdbgsrc\\352d6ee514371192d6c7b4388147e067e66a730774ebe3d438f1696969dbe293\\Login_cshtml.g.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "StokPerangkat.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Pengajuan\\StokPerangkat.cshtml",
+              "RelativeDocumentMoniker": "Views\\Pengajuan\\StokPerangkat.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Pengajuan\\StokPerangkat.cshtml",
+              "RelativeToolTip": "Views\\Pengajuan\\StokPerangkat.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-03T15:36:42.118Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAABMAAAAAAAAAAAArwB8AAAA7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-03T15:33:48.719Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Peralatan\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Peralatan\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Peralatan\\Index.cshtml",
+              "RelativeToolTip": "Views\\Peralatan\\Index.cshtml",
+              "ViewState": "AgIAAFEBAAAAAAAAAAAiwGEBAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-19T09:20:18.839Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Dashboard\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Dashboard\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Dashboard\\Index.cshtml",
+              "RelativeToolTip": "Views\\Dashboard\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAACMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T08:52:02.037Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "PeralatanController.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Controllers\\PeralatanController.cs",
+              "RelativeDocumentMoniker": "Controllers\\PeralatanController.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Controllers\\PeralatanController.cs",
+              "RelativeToolTip": "Controllers\\PeralatanController.cs",
+              "ViewState": "AgIAAA0BAAAAAAAAAAAwwCoBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-18T11:37:09.558Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Cetak.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Laporan\\Cetak.cshtml",
+              "RelativeDocumentMoniker": "Views\\Laporan\\Cetak.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Laporan\\Cetak.cshtml",
+              "RelativeToolTip": "Views\\Laporan\\Cetak.cshtml",
+              "ViewState": "AgIAAHkCAAAAAAAAAAAowJ4CAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-28T08:34:09.612Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\SumberPerolehan\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\SumberPerolehan\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\SumberPerolehan\\Index.cshtml",
+              "RelativeToolTip": "Views\\SumberPerolehan\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T09:11:10.073Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Create.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Pengajuan\\Create.cshtml",
+              "RelativeDocumentMoniker": "Views\\Pengajuan\\Create.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Pengajuan\\Create.cshtml",
+              "RelativeToolTip": "Views\\Pengajuan\\Create.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-03T15:35:48.96Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "_Sidebar.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Shared\\_Sidebar.cshtml",
+              "RelativeDocumentMoniker": "Views\\Shared\\_Sidebar.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Shared\\_Sidebar.cshtml",
+              "RelativeToolTip": "Views\\Shared\\_Sidebar.cshtml",
+              "ViewState": "AgIAAEcAAAAAAAAAAAArwFAAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T09:35:09.187Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "LaporanViewModels.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Models\\ViewModels\\LaporanViewModels.cs",
+              "RelativeDocumentMoniker": "Models\\ViewModels\\LaporanViewModels.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Models\\ViewModels\\LaporanViewModels.cs",
+              "RelativeToolTip": "Models\\ViewModels\\LaporanViewModels.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAAA9wCkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T08:00:52.22Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Riwayat\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Riwayat\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Riwayat\\Index.cshtml",
+              "RelativeToolTip": "Views\\Riwayat\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T09:10:56.912Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Pengajuan\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Pengajuan\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Pengajuan\\Index.cshtml",
+              "RelativeToolTip": "Views\\Pengajuan\\Index.cshtml",
+              "ViewState": "AgIAAKgDAAAAAAAAAAAuwMYDAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-28T08:57:24.036Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Laporan\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Laporan\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Laporan\\Index.cshtml",
+              "RelativeToolTip": "Views\\Laporan\\Index.cshtml",
+              "ViewState": "AgIAAGkAAAAAAAAAAAAAAHkAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T09:10:23.013Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "LaporanController.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Controllers\\LaporanController.cs",
+              "RelativeDocumentMoniker": "Controllers\\LaporanController.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Controllers\\LaporanController.cs",
+              "RelativeToolTip": "Controllers\\LaporanController.cs",
+              "ViewState": "AgIAAC4CAAAAAAAAAAAowFMCAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-17T08:51:16.107Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "RiwayatViewModels.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Models\\ViewModels\\RiwayatViewModels.cs",
+              "RelativeDocumentMoniker": "Models\\ViewModels\\RiwayatViewModels.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Models\\ViewModels\\RiwayatViewModels.cs",
+              "RelativeToolTip": "Models\\ViewModels\\RiwayatViewModels.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAAAzwAkAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T12:22:36.452Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\JenisPerangkat\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\JenisPerangkat\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\JenisPerangkat\\Index.cshtml",
+              "RelativeToolTip": "Views\\JenisPerangkat\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEMAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T08:59:54.424Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "Properties\\launchSettings.json",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Properties\\launchSettings.json",
+              "RelativeToolTip": "Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-18T10:55:46.753Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "FileStorageService.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Services\\FileStorageService.cs",
+              "RelativeDocumentMoniker": "Services\\FileStorageService.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Services\\FileStorageService.cs",
+              "RelativeToolTip": "Services\\FileStorageService.cs",
+              "ViewState": "AgIAABwAAAAAAAAAAAAwwC4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T05:51:10.894Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Layanan\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Layanan\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Layanan\\Index.cshtml",
+              "RelativeToolTip": "Views\\Layanan\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAIQAAABEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T09:10:34.435Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Pengguna\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Pengguna\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Pengguna\\Index.cshtml",
+              "RelativeToolTip": "Views\\Pengguna\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-03T04:08:53.676Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "Scan.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Peralatan\\Scan.cshtml",
+              "RelativeDocumentMoniker": "Views\\Peralatan\\Scan.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Peralatan\\Scan.cshtml",
+              "RelativeToolTip": "Views\\Peralatan\\Scan.cshtml",
+              "ViewState": "AgIAAGQAAAAAAAAAAAAAwIUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-18T11:43:00.88Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "site.css",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "wwwroot\\css\\site.css",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "wwwroot\\css\\site.css",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMEAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-11-19T09:08:13.71Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "JenisPerangkatController.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Controllers\\JenisPerangkatController.cs",
+              "RelativeDocumentMoniker": "Controllers\\JenisPerangkatController.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Controllers\\JenisPerangkatController.cs",
+              "RelativeToolTip": "Controllers\\JenisPerangkatController.cs",
+              "ViewState": "AgIAAMAAAAAAAAAAAAAQwM0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-17T08:50:51.573Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "DbSeeder.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Data\\Seeders\\DbSeeder.cs",
+              "RelativeDocumentMoniker": "Data\\Seeders\\DbSeeder.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Data\\Seeders\\DbSeeder.cs",
+              "RelativeToolTip": "Data\\Seeders\\DbSeeder.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-17T06:30:26.996Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "SumberPerolehanController.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Controllers\\SumberPerolehanController.cs",
+              "RelativeDocumentMoniker": "Controllers\\SumberPerolehanController.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Controllers\\SumberPerolehanController.cs",
+              "RelativeToolTip": "Controllers\\SumberPerolehanController.cs",
+              "ViewState": "AgIAAHQAAAAAAAAAAAAAwJUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T11:21:47.917Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "Inti.csproj",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Inti.csproj",
+              "RelativeDocumentMoniker": "Inti.csproj",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Inti.csproj",
+              "RelativeToolTip": "Inti.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-11-18T10:17:39.746Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\TempatPenyimpanan\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\TempatPenyimpanan\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\TempatPenyimpanan\\Index.cshtml",
+              "RelativeToolTip": "Views\\TempatPenyimpanan\\Index.cshtml",
+              "ViewState": "AgIAAFEAAAAAAAAAAAAAAFIAAACNAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-25T09:11:18.242Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 31,
+              "Title": "LayananController.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Controllers\\LayananController.cs",
+              "RelativeDocumentMoniker": "Controllers\\LayananController.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Controllers\\LayananController.cs",
+              "RelativeToolTip": "Controllers\\LayananController.cs",
+              "ViewState": "AgIAAIoAAAAAAAAAAAAcwI4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-25T10:09:36.846Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAACcAAAAAAAAAAAAAADAAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-17T06:34:51.257Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "Data\\AppDbContext.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "Data\\AppDbContext.cs",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAywBUAAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-25T10:10:35.996Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "Inti",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Inti.csproj",
+              "RelativeDocumentMoniker": "Inti.csproj",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Inti.csproj",
+              "RelativeToolTip": "Inti.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-11-28T07:32:35.509Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 30,
+              "Title": "Layanan.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Models\\Entities\\Layanan.cs",
+              "RelativeDocumentMoniker": "Models\\Entities\\Layanan.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Models\\Entities\\Layanan.cs",
+              "RelativeToolTip": "Models\\Entities\\Layanan.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAA+AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-25T10:06:12.693Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 34,
+              "Title": "QrService.cs",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Services\\QrService.cs",
+              "RelativeDocumentMoniker": "Services\\QrService.cs",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Services\\QrService.cs",
+              "RelativeToolTip": "Services\\QrService.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAywB8AAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-18T10:26:55.052Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 35,
+              "Title": "Login_cshtml.g.cs",
+              "DocumentMoniker": "C:\\Users\\Andreansyah\\AppData\\Local\\Temp\\.vsdbgsrc\\352d6ee514371192d6c7b4388147e067e66a730774ebe3d438f1696969dbe293\\Login_cshtml.g.cs",
+              "RelativeDocumentMoniker": "..\\..\\..\\Users\\Andreansyah\\AppData\\Local\\Temp\\.vsdbgsrc\\352d6ee514371192d6c7b4388147e067e66a730774ebe3d438f1696969dbe293\\Login_cshtml.g.cs",
+              "ToolTip": "C:\\Users\\Andreansyah\\AppData\\Local\\Temp\\.vsdbgsrc\\352d6ee514371192d6c7b4388147e067e66a730774ebe3d438f1696969dbe293\\Login_cshtml.g.cs [Read Only]",
+              "RelativeToolTip": "..\\..\\..\\Users\\Andreansyah\\AppData\\Local\\Temp\\.vsdbgsrc\\352d6ee514371192d6c7b4388147e067e66a730774ebe3d438f1696969dbe293\\Login_cshtml.g.cs [Read Only]",
+              "ViewState": "AgIAAIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-17T06:28:10.993Z",
+              "EditorCaption": " [Read Only]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 33,
+              "Title": "Login.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Account\\Login.cshtml",
+              "RelativeDocumentMoniker": "Views\\Account\\Login.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Account\\Login.cshtml",
+              "RelativeToolTip": "Views\\Account\\Login.cshtml",
+              "ViewState": "AgIAAKIAAAAAAAAAAAAAALkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-17T06:27:35.711Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 32,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\xampp\\htdocs\\inti\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "Views\\Home\\Index.cshtml",
+              "ToolTip": "C:\\xampp\\htdocs\\inti\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-17T06:19:44.371Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

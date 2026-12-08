@@ -1,0 +1,35 @@
+@model (string Type, string Text)
+
+@{
+    var type = Model.Type.ToLowerInvariant();
+    var text = Model.Text;
+    var badgeClass = "badge";
+
+    switch (type)
+    {
+        case "status":
+            if (text == "Diajukan") badgeClass += " badge-diajukan";
+            else if (text == "Diserahkan") badgeClass += " badge-diserahkan";
+            else if (text == "Ditolak") badgeClass += " badge-ditolak";
+            break;
+        case "sumber":
+            if (text == "Kontrak") badgeClass += " badge-kontrak";
+            else badgeClass += " badge-pembelian";
+            break;
+        case "peran":
+            if (text == "Admin") badgeClass += " badge-admin";
+            else if (text == "Pengguna") badgeClass += " badge-pengguna";
+            else if (text == "Pengawas") badgeClass += " badge-pengawas";
+            break;
+        case "transaksi":
+            if (text == "Masuk") badgeClass += " badge-masuk";
+            else badgeClass += " badge-keluar";
+            break;
+        default:
+            badgeClass += " badge-pengguna";
+            break;
+    }
+}
+
+<span class="@badgeClass">@text</span>
+

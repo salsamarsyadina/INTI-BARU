@@ -1,0 +1,226 @@
+@model List<Inti.Models.ViewModels.JenisPerangkatItemDto>
+@using Inti.Constants
+@{
+    ViewData["Title"] = "";
+    var layananList = ViewBag.LayananList as List<Inti.Models.Entities.Layanan> ?? new();
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Master Jenis Perangkat</h2>
+        <p class="content-desc">Katalog jenis dan spesifikasi perangkat IT dengan akumulasi total stok</p>
+    </div>
+    <div class="content-actions">
+        <button type="button" class="btn btn-primary" onclick="openModalTambah()">
+            <partial name="_Icon" model="@("plus")" />
+            <span>Tambah Perangkat</span>
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 110px;">Kode</th>
+                    <th style="width: 170px;">Kode Inventaris</th>
+                    <th>Nama Perangkat</th>
+                    <th>Merek</th>
+                    <th>Layanan</th>
+                    <th>Satuan</th>
+                    <th style="width: 120px;">Total Stok</th>
+                    <th style="width: 150px; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><code>@item.KodePerangkat</code></td>
+                        <td><span style="font-size:0.8rem; color:var(--muted);">@(string.IsNullOrEmpty(item.KodeInventarisPerusahaan) ? "-" : item.KodeInventarisPerusahaan)</span></td>
+                        <td>
+                            <strong>@item.NamaPerangkat</strong>
+                            @if (!string.IsNullOrEmpty(item.Spesifikasi))
+                            {
+                                <div style="font-size: 0.775rem; color: var(--muted); margin-top: 2px;">@item.Spesifikasi</div>
+                            }
+                        </td>
+                        <td>@(string.IsNullOrEmpty(item.Merek) ? "-" : item.Merek)</td>
+                        <td><span class="badge badge-pengguna">@item.NamaLayanan</span></td>
+                        <td>@item.Satuan</td>
+                        <td>
+                            @if (item.TotalStok > 0)
+                            {
+                                <span class="badge badge-diserahkan" style="font-size: 0.85rem;">@item.TotalStok @item.Satuan</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-ditolak" style="font-size: 0.85rem;">Habis (0)</span>
+                            }
+                        </td>
+
+                        <td style="text-align: center; white-space: nowrap;">
+                            <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        data-id="@item.Id"
+                                        data-layanan="@item.LayananId"
+                                        data-kode="@item.KodePerangkat"
+                                        data-inv="@item.KodeInventarisPerusahaan"
+                                        data-nama="@item.NamaPerangkat"
+                                        data-merek="@item.Merek"
+                                        data-satuan="@item.Satuan"
+                                        data-spek="@item.Spesifikasi"
+                                        onclick="openModalEdit(this)">
+                                    Edit
+                                </button>
+
+                                <form asp-action="Hapus" method="post"
+                                      style="margin: 0;"
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus jenis perangkat ini?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            style="color:var(--danger); border-color:var(--danger-soft);">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Form Jenis Perangkat -->
+<div class="modal-backdrop" id="modalPerangkat" style="display: none;">
+    <div class="modal-dialog">
+        <form asp-action="Simpan" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="perangkatId" value="0" />
+
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Tambah Jenis Perangkat Baru</h3>
+                <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                    <partial name="_Icon" model="@("close")" />
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Bidang Layanan IT</label>
+                    <select name="layananId" id="layananSelect" class="form-select" onchange="onLayananChanged()" required>
+                        <option value="">Pilih Layanan</option>
+                        @foreach (var l in layananList)
+                        {
+                            <option value="@l.Id">@l.NamaLayanan (@l.KodeAwalan)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kode Perangkat (Otomatis & Terkunci)</label>
+                    <input type="text" name="kodePerangkat" id="kodePerangkatInput" class="form-control" readonly style="font-family: monospace; font-weight: 700; background: var(--bg);" placeholder="Pilih layanan terlebih dahulu" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama Perangkat</label>
+                    <input type="text" name="namaPerangkat" id="namaPerangkatInput" class="form-control" placeholder="Contoh: Kamera Dome 4MP" required />
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Merek / Pabrikan</label>
+                        <input type="text" name="merek" id="merekInput" class="form-control" placeholder="Contoh: Cisco, Hikvision, Aruba" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Satuan</label>
+                        <select name="satuan" id="satuanSelect" class="form-select" required>
+                            @foreach (var s in SatuanBarang.All)
+                            {
+                                <option value="@s">@s</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kode Inventaris Perusahaan (Opsional)</label>
+                    <input type="text" name="kodeInventarisPerusahaan" id="kodeInvInput" class="form-control" placeholder="Contoh: INV-RU3-JD-2026-001" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Spesifikasi Teknis (Opsional)</label>
+                    <textarea name="spesifikasi" id="spesifikasiInput" class="form-control" rows="3" placeholder="Informasi port, daya, frekuensi, atau resolusi"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Perangkat</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function onLayananChanged() {
+            const idPerangkat = document.getElementById('perangkatId').value;
+            // Hanya generate kode baru jika sedang tambah (bukan edit)
+            if (idPerangkat !== '0') return;
+
+            const layananId = document.getElementById('layananSelect').value;
+            const kodeInput = document.getElementById('kodePerangkatInput');
+
+            if (!layananId) {
+                kodeInput.value = '';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/jenis-perangkat/next-kode?layananId=${layananId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    kodeInput.value = data.kode;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function openModalTambah() {
+            document.getElementById('perangkatId').value = '0';
+            document.getElementById('modalTitle').innerText = 'Tambah Jenis Perangkat Baru';
+            document.getElementById('layananSelect').disabled = false;
+            document.getElementById('layananSelect').value = '';
+            document.getElementById('kodePerangkatInput').value = '';
+            document.getElementById('namaPerangkatInput').value = '';
+            document.getElementById('merekInput').value = '';
+            document.getElementById('satuanSelect').value = 'Unit';
+            document.getElementById('kodeInvInput').value = '';
+            document.getElementById('spesifikasiInput').value = '';
+            document.getElementById('modalPerangkat').style.display = 'flex';
+        }
+
+        function openModalEdit(btn) {
+            const d = btn.dataset;
+            document.getElementById('perangkatId').value = d.id;
+            document.getElementById('modalTitle').innerText = 'Edit Jenis Perangkat';
+            document.getElementById('layananSelect').value = d.layanan;
+            document.getElementById('layananSelect').disabled = true; // Layanan tidak diubah saat edit
+            document.getElementById('kodePerangkatInput').value = d.kode;
+            document.getElementById('kodeInvInput').value = d.inv || '';
+            document.getElementById('namaPerangkatInput').value = d.nama || '';
+            document.getElementById('merekInput').value = d.merek || '';
+            document.getElementById('satuanSelect').value = d.satuan;
+            document.getElementById('spesifikasiInput').value = d.spek || '';
+            document.getElementById('modalPerangkat').style.display = 'flex';
+        }
+    </script>
+}
+

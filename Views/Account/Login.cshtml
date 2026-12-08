@@ -1,0 +1,185 @@
+@model Inti.Models.ViewModels.LoginViewModel
+
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Masuk";
+}
+
+<div class="login-page-container">
+
+
+    <!-- Login Card -->
+    <div class="login-card">
+
+        <!-- Branding -->
+        <div class="login-brand-header">
+            <img src="~/images/pertamina-logo.png"
+                 alt="Logo Pertamina"
+                 class="login-logo" />
+
+            <div class="login-brand-divider"></div>
+
+            <div class="login-brand-text">
+                <h2>INTI</h2>
+                <p>Inventaris Aset Teknologi Informasi</p>
+            </div>
+        </div>
+
+        <!-- Judul -->
+        <div class="login-heading">
+            <h2>Masuk Akun</h2>
+            <p>Silakan masukkan username dan password Anda</p>
+        </div>
+
+        <!-- Form Login -->
+        <form asp-action="Login" method="post" id="loginForm">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="form-error login-validation-summary">
+            </div>
+
+            <!-- Username -->
+            <div class="form-group">
+                <label asp-for="Username" class="form-label">
+                    Username
+                </label>
+
+                <input asp-for="Username"
+                       class="form-control"
+                       placeholder="Masukkan username"
+                       autocomplete="username"
+                       autofocus />
+
+                <span asp-validation-for="Username"
+                      class="form-error">
+                </span>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label asp-for="Password" class="form-label">
+                    Password
+                </label>
+
+                <div class="login-password-wrapper">
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           id="passwordInput"
+                           placeholder="Masukkan kata sandi"
+                           autocomplete="current-password" />
+
+                    <button type="button"
+                            class="toggle-password-btn"
+                            data-target="passwordInput"
+                            aria-label="Tampilkan kata sandi">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="19"
+                             height="19"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+
+                    </button>
+                </div>
+
+                <span asp-validation-for="Password"
+                      class="form-error">
+                </span>
+            </div>
+
+            <!-- Remember Me dan Lupa Password -->
+            <div class="login-options">
+
+                <label class="login-remember">
+                    <input asp-for="RememberMe" type="checkbox" />
+                    <span>Ingat saya</span>
+                </label>
+
+                <button type="button"
+                        data-modal-open="forgotPasswordModal"
+                        class="login-forgot-button">
+                    Lupa kata sandi?
+                </button>
+
+            </div>
+
+            <!-- Tombol Login -->
+            <button type="submit" class="login-submit-button"> Masuk ke Sistem</button>
+
+        </form>
+
+    </div>
+
+    <!-- Copyright -->
+    <div class="login-copyright">
+        &copy; 2026 PT Pertamina Patra Niaga Refinery Unit III Plaju.
+        Hak Cipta Dilindungi.
+    </div>
+
+</div>
+
+
+<!-- Modal Lupa Kata Sandi -->
+<div class="modal-backdrop"
+     id="forgotPasswordModal"
+     style="display: none;">
+
+    <div class="modal-dialog">
+
+        <div class="modal-header">
+            <h3 class="modal-title">Lupa Kata Sandi?</h3>
+
+            <button class="modal-close"
+                    type="button"
+                    data-modal-close
+                    aria-label="Tutup">
+
+                <partial name="_Icon" model="@("close")" />
+
+            </button>
+        </div>
+
+        <div class="modal-body">
+
+            <p class="forgot-password-description">
+                Untuk alasan keamanan sistem pada lingkungan
+                Kilang Pertamina RU III Plaju, pengaturan ulang
+                kata sandi dilakukan secara manual oleh
+                <strong>Administrator TI</strong>.
+            </p>
+
+            <div class="forgot-password-contact">
+
+                <strong>Kontak Administrator:</strong>
+
+                <p>Bagian Teknologi Informasi RU III Plaju</p>
+
+                <span>Internal Extension: 4123 / 4124</span>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-modal-close>
+                Tutup
+            </button>
+        </div>
+
+    </div>
+
+</div>

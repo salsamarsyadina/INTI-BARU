@@ -1,0 +1,219 @@
+@model List<Inti.Models.Entities.Pengguna>
+@using Inti.Constants
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "";
+    var currentUserIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    int.TryParse(currentUserIdStr, out var currentUserId);
+    var layananList = ViewBag.LayananList as List<Inti.Models.Entities.Layanan> ?? new();
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Manajemen Pengguna</h2>
+    </div>
+    <div class="content-actions">
+        <button type="button" class="btn btn-primary" onclick="openModalTambah()">
+            <partial name="_Icon" model="@("plus")" />
+            <span>Tambah Pengguna</span>
+        </button>
+    </div>
+</div>
+
+<!-- Table Pengguna -->
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nama Lengkap</th>
+                    <th>Username</th>
+                    <th>Peran</th>
+                    <th>Layanan Ditugaskan</th>
+                    <th>Jabatan / Unit</th>
+                    <th style="width: 100px; text-align: center;">Status</th>
+                    <th style="width: 150px; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@u.NamaLengkap</strong>
+                            @if (u.Id == currentUserId)
+                            {
+                                <span class="badge badge-diajukan" style="font-size:0.7rem; margin-left: 4px;">Akun Anda</span>
+                            }
+                        </td>
+                        <td><code>@u.Username</code></td>
+                        <td>
+                            <partial name="_Badge" model='("peran", u.Peran)' />
+                        </td>
+                        <td>@(u.Layanan != null ? u.Layanan.NamaLayanan : "-")</td>
+                        <td>@(string.IsNullOrEmpty(u.Jabatan) ? "-" : u.Jabatan)</td>
+                        <td style="text-align: center;">
+                            @if (u.IsActive)
+                            {
+                                <span class="badge badge-diserahkan">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-ditolak">Nonaktif</span>
+                            }
+                        </td>
+
+                        <td style="text-align: center; white-space: nowrap;">
+                            <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <button type="button" class="btn btn-secondary btn-sm"
+                                        onclick="openModalEdit(@u.Id, '@u.NamaLengkap', '@u.Username', '@u.Peran', @(u.LayananId.HasValue ? u.LayananId.Value.ToString() : "null"), '@(u.Jabatan ?? "")', @u.IsActive.ToString().ToLowerInvariant())">
+                                    Edit
+                                </button>
+
+                                @if (u.Id != currentUserId)
+                                {
+                                    <form asp-action="Hapus" method="post"
+                                          style="margin: 0;"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun pengguna ini?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@u.Id" />
+
+                                        <button type="submit" class="btn btn-secondary btn-sm"
+                                                style="color:var(--danger); border-color:var(--danger-soft);">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- Modal Form Pengguna -->
+<div class="modal-backdrop" id="modalPengguna" style="display: none;">
+    <div class="modal-dialog">
+        <form asp-action="Simpan" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="userId" value="0" />
+
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Tambah Pengguna Baru</h3>
+                <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                    <partial name="_Icon" model="@("close")" />
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" name="namaLengkap" id="userNamaLengkap" class="form-control" placeholder="Contoh: Rian Hidayat" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Username (Unik)</label>
+                    <input type="text" name="username" id="userUsername" class="form-control" placeholder="Contoh: rian.hidayat atau teknisi.jd" required />
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Peran Pengguna</label>
+                        <select name="peran" id="userPeran" class="form-select" onchange="toggleLayananSelection()" required>
+                            <option value="@Peran.Pengguna">Pengguna (Teknisi)</option>
+                            <option value="@Peran.Admin">Admin</option>
+                            <option value="@Peran.Pengawas">Pengawas</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="layananContainer">
+                        <label class="form-label">Bidang Layanan</label>
+                        <select name="layananId" id="userLayananId" class="form-select">
+                            <option value="">-- Pilih Layanan --</option>
+                            @foreach (var l in layananList)
+                            {
+                                <option value="@l.Id">@l.NamaLayanan</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Jabatan / Unit Kerja</label>
+                    <input type="text" name="jabatan" id="userJabatan" class="form-control" placeholder="Contoh: Teknisi Jaringan Data, Officer IT" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kata Sandi <span id="passOptionalLabel" style="font-weight:400; color:var(--muted);">(Kosongkan jika tidak ingin mengubah)</span></label>
+                    <input type="password" name="password" id="userPassword" class="form-control" placeholder="Minimal 6 karakter" />
+                </div>
+
+                <div class="form-group" style="display:flex; align-items:center; gap: 0.5rem; margin-top: 1rem;">
+                    <input type="checkbox" name="isActive" id="userIsActive" value="true" checked style="width: 18px; height: 18px; accent-color: var(--primary);" />
+                    <label for="userIsActive" class="form-label" style="margin-bottom: 0; cursor:pointer;">Akun Aktif (Dapat Login)</label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Pengguna</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleLayananSelection() {
+            const peran = document.getElementById('userPeran').value;
+            const container = document.getElementById('layananContainer');
+            const select = document.getElementById('userLayananId');
+
+            if (peran === '@Peran.Pengguna') {
+                container.style.display = 'block';
+                select.required = true;
+            } else {
+                container.style.display = 'none';
+                select.required = false;
+                select.value = '';
+            }
+        }
+
+        function openModalTambah() {
+            document.getElementById('userId').value = '0';
+            document.getElementById('modalTitle').innerText = 'Tambah Pengguna Baru';
+            document.getElementById('userNamaLengkap').value = '';
+            document.getElementById('userUsername').value = '';
+            document.getElementById('userPeran').value = '@Peran.Pengguna';
+            document.getElementById('userLayananId').value = '';
+            document.getElementById('userJabatan').value = '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPassword').required = true;
+            document.getElementById('passOptionalLabel').style.display = 'none';
+            document.getElementById('userIsActive').checked = true;
+            toggleLayananSelection();
+            document.getElementById('modalPengguna').style.display = 'flex';
+        }
+
+        function openModalEdit(id, nama, username, peran, layananId, jabatan, isActive) {
+            document.getElementById('userId').value = id;
+            document.getElementById('modalTitle').innerText = 'Edit Data Pengguna';
+            document.getElementById('userNamaLengkap').value = nama;
+            document.getElementById('userUsername').value = username;
+            document.getElementById('userPeran').value = peran;
+            document.getElementById('userLayananId').value = layananId || '';
+            document.getElementById('userJabatan').value = jabatan || '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPassword').required = false;
+            document.getElementById('passOptionalLabel').style.display = 'inline';
+            document.getElementById('userIsActive').checked = isActive;
+            toggleLayananSelection();
+            document.getElementById('modalPengguna').style.display = 'flex';
+        }
+    </script>
+}
+

@@ -1,0 +1,69 @@
+@using System.Security.Claims
+@using Inti.Constants
+@{
+    var userName = User.Identity?.Name ?? "Pengguna";
+    var userFullName = User.FindFirst("FullName")?.Value ?? userName;
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - INTI (Aset TI RU III)</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <partial name="_Sidebar" />
+
+        <!-- Main Wrapper -->
+        <div class="app-main">
+            <!-- Topbar Header -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Toggle menu">
+                        <partial name="_Icon" model="@("menu")" />
+                    </button>
+                    <h1 class="topbar-page-title">@(ViewData["Title"] ?? "Dashboard")</h1>
+                    @if (userRole == Peran.Pengawas)
+                    {
+                        <span class="badge badge-pengawas"></span>
+                    }
+                </div>
+
+                <div class="topbar-right">
+                    <div class="user-badge-menu">
+                        <div class="user-avatar">
+                            @(string.IsNullOrEmpty(userFullName) ? "U" : userFullName.Substring(0, 1).ToUpper())
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">@userFullName</span>
+                            <span class="user-role">@userRole</span>
+                        </div>
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline; margin-left: 0.5rem;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-secondary btn-sm" title="Keluar dari sistem" style="border-radius: 8px; padding: 0.4rem 0.6rem;">
+                                <partial name="_Icon" model="@("logout")" />
+                                <span>Keluar</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="app-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <partial name="_Toast" />
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

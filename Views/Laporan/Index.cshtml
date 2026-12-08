@@ -1,0 +1,287 @@
+@model Inti.Models.ViewModels.LaporanViewModel
+@using Inti.Constants
+
+@{
+    ViewData["Title"] = "";
+
+    var layananList = ViewBag.LayananList as List<Inti.Models.Entities.Layanan> ?? new();
+
+    var dariTglStr = Model.DariTanggal?.ToString("yyyy-MM-dd");
+    var sampaiTglStr = Model.SampaiTanggal?.ToString("yyyy-MM-dd");
+
+    var query = $"tab=stok&layananId={Model.SelectedLayananId}&dariTanggal={dariTglStr}&sampaiTanggal={sampaiTglStr}";
+
+    var adaFilter = Model.SelectedLayananId.HasValue
+        || Model.DariTanggal.HasValue
+        || Model.SampaiTanggal.HasValue;
+}
+
+<style>
+    .lap-empty {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--muted);
+    }
+
+        .lap-empty strong {
+            display: block;
+            color: var(--navy);
+            font-size: 1rem;
+            margin-bottom: .25rem;
+        }
+
+    .num {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .lap-table th {
+        text-transform: uppercase;
+        font-size: .70rem;
+        letter-spacing: .04em;
+        color: var(--muted);
+    }
+
+    .lap-device-cell {
+        vertical-align: middle;
+        min-width: 260px;
+        padding: 1rem;
+        text-align: left;
+    }
+
+    .lap-device-name {
+        display: block;
+        font-weight: 700;
+        color: inherit;
+        font-size: .9rem;
+        line-height: 1.5;
+        margin-bottom: .35rem;
+    }
+
+    .lap-device-service {
+        display: block;
+        color: var(--muted);
+        font-size: .76rem;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    .lap-child td {
+        font-size: .83rem;
+        vertical-align: middle;
+        padding: .8rem .85rem;
+    }
+
+    .lap-stok-table {
+        width: 100%;
+        min-width: 950px;
+        table-layout: fixed;
+    }
+
+        .lap-stok-table th,
+        .lap-stok-table td {
+            vertical-align: middle;
+        }
+
+        .lap-stok-table .lap-device-column {
+            width: 32%;
+        }
+
+        .lap-stok-table .lap-date {
+            width: 17%;
+            white-space: nowrap;
+        }
+
+        .lap-stok-table .lap-quantity {
+            width: 17%;
+        }
+
+    .lap-filter-date {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .lap-filter-date label {
+            font-size: .8rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+    @@media (max-width: 768px) {
+        .lap-filter-date {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Laporan Inventaris Teknologi Informasi</h2>
+        <p class="content-desc">
+            Rekapitulasi Laporan inventaris aset Teknologi Informasi
+        </p>
+    </div>
+
+    <div class="content-actions">
+        <a href="/laporan/ekspor?@query" class="btn btn-secondary">
+            <partial name="_Icon" model="@("download")" />
+            <span>Ekspor Excel</span>
+        </a>
+
+        <a href="/laporan/cetak?@query" target="_blank" class="btn btn-primary">
+            <partial name="_Icon" model="@("printer")" />
+            <span>Cetak</span>
+        </a>
+    </div>
+</div>
+
+<div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+    <form method="get" action="/laporan"
+          class="filter-bar" style="margin-bottom: 0;">
+
+        <input type="hidden" name="tab" value="stok" />
+
+        <select name="layananId" class="form-select"
+                style="max-width: 220px;">
+            <option value="">Semua Layanan</option>
+
+            @foreach (var l in layananList)
+            {
+                <option value="@l.Id"
+                        selected="@(Model.SelectedLayananId == l.Id)">
+                    @l.NamaLayanan
+                </option>
+            }
+        </select>
+
+        <div class="lap-filter-date">
+            <label for="dariTanggal">Dari:</label>
+            <input type="date"
+                   id="dariTanggal"
+                   name="dariTanggal"
+                   value="@dariTglStr"
+                   class="form-control"
+                   style="width:155px;" />
+        </div>
+
+        <div class="lap-filter-date">
+            <label for="sampaiTanggal">Sampai:</label>
+            <input type="date"
+                   id="sampaiTanggal"
+                   name="sampaiTanggal"
+                   value="@sampaiTglStr"
+                   class="form-control"
+                   style="width:155px;" />
+        </div>
+
+        <button type="submit" class="btn btn-secondary btn-sm"
+                style="height:38px;">
+            <partial name="_Icon" model="@("search")" />
+            <span>Tampilkan</span>
+        </button>
+
+        @if (adaFilter)
+        {
+            <a href="/laporan?tab=stok"
+               class="btn btn-secondary btn-sm"
+               style="height:38px;">
+                Reset
+            </a>
+        }
+    </form>
+</div>
+
+<div class="card" style="padding:0; overflow:hidden;">
+    <div class="table-container">
+        <table class="table lap-table lap-stok-table">
+            <thead>
+                <tr>
+                    <th class="lap-device-column">Nama Perangkat</th>
+                    <th class="lap-date">Tanggal</th>
+                    <th class="num lap-quantity">Masuk</th>
+                    <th class="num lap-quantity">Keluar</th>
+                    <th class="num lap-quantity">Sisa</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.RiwayatList.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5">
+                            <div class="lap-empty">
+                                <strong>Belum ada riwayat transaksi</strong>
+                                Data transaksi barang masuk dan keluar akan ditampilkan di sini.
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    var kelompokPerangkat = Model.RiwayatList
+                        .GroupBy(r => r.JenisPerangkatId)
+                        .OrderBy(g => g.First().NamaPerangkat)
+                        .ThenBy(g => g.Key);
+
+                    foreach (var kelompok in kelompokPerangkat)
+                    {
+                        var perangkat = kelompok.First();
+
+                        var transaksiList = kelompok
+                            .OrderBy(r => r.Tanggal)
+                            .ThenBy(r => r.WaktuPencatatan)
+                            .ThenBy(r => r.JenisTransaksi == JenisTransaksi.Masuk ? 0 : 1)
+                            .ThenBy(r => r.KodeBatch)
+                            .ToList();
+
+                        for (int i = 0; i < transaksiList.Count; i++)
+                        {
+                            var r = transaksiList[i];
+                            var transaksiMasuk = r.JenisTransaksi == JenisTransaksi.Masuk;
+
+                            <tr class="lap-child">
+                                @if (i == 0)
+                                {
+                                    <td class="lap-device-cell"
+                                        rowspan="@transaksiList.Count">
+
+                                        <span class="lap-device-name">
+                                            @perangkat.NamaPerangkat
+                                        </span>
+
+                                        <span class="lap-device-service">
+                                            Bidang Layanan: @perangkat.NamaLayanan
+                                        </span>
+                                    </td>
+                                }
+
+                                <td class="lap-date">
+                                    @r.Tanggal.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td class="num" style="font-weight:600;">
+                                    @(transaksiMasuk
+                                        ? $"{r.Jumlah} {r.Satuan}"
+                                        : "–")
+                                </td>
+
+                                <td class="num" style="font-weight:600;">
+                                    @(transaksiMasuk
+                                        ? "–"
+                                        : $"{r.Jumlah} {r.Satuan}")
+                                </td>
+
+                                <td class="num">
+                                    <strong>
+                                        @r.SisaStok @r.Satuan
+                                    </strong>
+                                </td>
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

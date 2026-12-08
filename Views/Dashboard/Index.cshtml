@@ -1,0 +1,255 @@
+@model Inti.Models.ViewModels.DashboardViewModel
+@using Inti.Constants
+@{
+    ViewData["Title"] = "";
+}
+
+<!-- Welcome / Greeting Section -->
+<div class="card" style="background: linear-gradient(135deg, #0B2A5B 0%, #154580 100%); color: #FFFFFF; border: none; margin-bottom: 2rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.35rem;">
+                Selamat Datang, @Model.UserFullName
+            </h2>
+            <p style="font-size: 0.9rem; opacity: 0.85;">
+                @AppConfig.UnitName
+                @if (!string.IsNullOrEmpty(Model.NamaLayanan))
+                {
+                    <span> &bull; Layanan: <strong>@Model.NamaLayanan</strong></span>
+                }
+            </p>
+        </div>
+        @if (Model.UserRole == Peran.Pengguna)
+        {
+            <div>
+                <a href="/pengajuan/buat" class="btn btn-primary" style="background: #FFFFFF; color: var(--navy); border: none; font-weight: 700;">
+                    <partial name="_Icon" model="@("plus")" />
+                    <span>Buat Pengajuan Baru</span>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.UserRole == Peran.Pengguna)
+{
+    <!-- Stat Grid Pengguna -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <partial name="_Icon" model="@("pengajuan")" />
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.TotalPengajuanSaya</span>
+                <span class="stat-label">Total Pengajuan Saya</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon warn">
+                <partial name="_Icon" model="@("history")" />
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.PengajuanSayaDiajukan</span>
+                <span class="stat-label">Menunggu Persetujuan</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon ok">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.PengajuanSayaDiserahkan</span>
+                <span class="stat-label">Selesai (Diserahkan)</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon danger">
+                <partial name="_Icon" model="@("close")" />
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.PengajuanSayaDitolak</span>
+                <span class="stat-label">Pengajuan Ditolak</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Riwayat Pengajuan Saya Terbaru -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Pengajuan Saya Terbaru</h3>
+            <a href="/pengajuan" class="btn btn-secondary btn-sm">Lihat Semua Pengajuan</a>
+        </div>
+        @if (Model.PengajuanTerbaruList.Count == 0)
+        {
+            <div style="text-align:center; padding: 3rem 1rem; color: var(--muted);">
+                <p>Belum ada riwayat pengajuan perangkat.</p>
+                <a href="/pengajuan/buat" class="btn btn-primary btn-sm" style="margin-top: 1rem;">Buat Pengajuan Sekarang</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>No. Pengajuan</th>
+                            <th>Tanggal</th>
+                            <th>Keperluan</th>
+                            <th>Perangkat Diminta</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.PengajuanTerbaruList)
+                        {
+                            <tr>
+                                <td><strong>@p.NoPengajuan</strong></td>
+                                <td>@p.TanggalPengajuan.ToString("dd MMM yyyy")</td>
+                                <td>@p.Keperluan</td>
+                                <td>
+                                    @foreach (var d in p.Details)
+                                    {
+                                        <div>@d.JenisPerangkat.NamaPerangkat (@d.JumlahDiminta @d.JenisPerangkat.Satuan)</div>
+                                    }
+                                </td>
+                                <td>
+                                    <partial name="_Badge" model='("status", p.Status)' />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- Stat Grid Admin & Pengawas -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <partial name="_Icon" model="@("jenis-perangkat")" />
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.TotalJenisPerangkat</span>
+                <span class="stat-label">Katalog Perangkat</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon ok">
+                <partial name="_Icon" model="@("peralatan")" />
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.TotalBarangMasuk</span>
+                <span class="stat-label">Total Unit Masuk</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon warn">
+                <partial name="_Icon" model="@("pengajuan")" />
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.TotalBarangKeluar</span>
+                <span class="stat-label">Total Unit Keluar</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon danger">
+                <partial name="_Icon" model="@("history")" />
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">@Model.TotalPengajuanMenunggu</span>
+                <span class="stat-label">Pengajuan Menunggu</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2 Column Section: Pengajuan Menunggu & Barang Masuk Terbaru -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;">
+        <!-- Pengajuan Menunggu Review -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Pengajuan Menunggu Peninjauan</h3>
+                <a href="/pengajuan" class="btn btn-secondary btn-sm">Lihat Semua</a>
+            </div>
+            @if (Model.PengajuanMenungguList.Count == 0)
+            {
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--muted);">
+                    <p>Tidak ada pengajuan yang sedang menunggu persetujuan.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>No. Pengajuan</th>
+                                <th>Pengaju</th>
+                                <th>Layanan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.PengajuanMenungguList)
+                            {
+                                <tr>
+                                    <td><strong>@p.NoPengajuan</strong></td>
+                                    <td>@p.Pengguna.NamaLengkap</td>
+                                    <td>@p.Layanan.NamaLayanan</td>
+                                    <td>
+                                        <a href="/pengajuan?openId=@p.Id" class="btn btn-primary btn-sm">
+                                            @(Model.UserRole == Peran.Admin ? "Tinjau" : "Detail")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <!-- Penerimaan Batch Masuk Terbaru -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Penerimaan Barang Masuk Terbaru</h3>
+                <a href="/peralatan" class="btn btn-secondary btn-sm">Buka Peralatan</a>
+            </div>
+            @if (Model.BatchMasukTerbaruList.Count == 0)
+            {
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--muted);">
+                    <p>Belum ada data barang masuk tercatat.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Kode Batch</th>
+                                <th>Perangkat</th>
+                                <th>Lokasi</th>
+                                <th>Masuk / Sisa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model.BatchMasukTerbaruList)
+                            {
+                                <tr>
+                                    <td><code>@b.KodeBatch</code></td>
+                                    <td>@b.Peralatan.JenisPerangkat.NamaPerangkat</td>
+                                    <td>@b.TempatPenyimpanan.NamaTempat</td>
+                                    <td><strong>@b.JumlahMasuk</strong> / <span style="color:var(--ok); font-weight:600;">@b.SisaStok</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+

@@ -1,0 +1,132 @@
+@model List<Inti.Models.ViewModels.TransaksiItemDto>
+@using Inti.Constants
+@{
+    ViewData["Title"] = "";
+    var activeTab = ViewBag.ActiveTab as string ?? "semua";
+    var search = ViewBag.Search as string;
+    var selectedLayananId = ViewBag.SelectedLayananId as int?;
+    var dariTanggal = ViewBag.DariTanggal as string;
+    var sampaiTanggal = ViewBag.SampaiTanggal as string;
+    var layananList = ViewBag.LayananList as List<Inti.Models.Entities.Layanan> ?? new();
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Riwayat Transaksi</h2>
+        <p class="content-desc">Riwayat transaksi barang masuk dan keluar inventaris Aset Teknologi Informasi</p>
+    </div>
+</div>
+
+<!-- Tabs Nav -->
+<div class="tabs-nav">
+    <a href="/riwayat?tab=semua&search=@search&layananId=@selectedLayananId&dariTanggal=@dariTanggal&sampaiTanggal=@sampaiTanggal" class="tab-btn @(activeTab == "semua" ? "active" : "")">Semua Transaksi</a>
+    <a href="/riwayat?tab=masuk&search=@search&layananId=@selectedLayananId&dariTanggal=@dariTanggal&sampaiTanggal=@sampaiTanggal" class="tab-btn @(activeTab == "masuk" ? "active" : "")">Barang Masuk</a>
+    <a href="/riwayat?tab=keluar&search=@search&layananId=@selectedLayananId&dariTanggal=@dariTanggal&sampaiTanggal=@sampaiTanggal" class="tab-btn @(activeTab == "keluar" ? "active" : "")">Barang Keluar</a>
+</div>
+
+<!-- Filter Bar -->
+<div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+    <form method="get" action="/riwayat" class="filter-bar" style="margin-bottom: 0;">
+        <input type="hidden" name="tab" value="@activeTab" />
+
+        <input type="text" name="search" value="@search" placeholder="Cari..." class="form-control search-input" />
+
+        <select name="layananId" class="form-select" style="max-width: 200px;">
+            <option value="">Semua Layanan</option>
+            @foreach (var l in layananList)
+            {
+                <option value="@l.Id" selected="@(selectedLayananId == l.Id)">@l.NamaLayanan</option>
+            }
+        </select>
+
+        <div style="display:flex; align-items:center; gap: 0.5rem;">
+            <label style="font-size:0.8rem; color:var(--muted);">Dari:</label>
+            <input type="date" name="dariTanggal" value="@dariTanggal" class="form-control" style="width: 145px;" />
+            <label style="font-size:0.8rem; color:var(--muted);">S/D:</label>
+            <input type="date" name="sampaiTanggal" value="@sampaiTanggal" class="form-control" style="width: 145px;" />
+        </div>
+
+        <button type="submit" class="btn btn-secondary btn-sm" style="height: 38px;">
+            <partial name="_Icon" model="@("search")" />
+            <span>Filter</span>
+        </button>
+
+        @if (!string.IsNullOrEmpty(search) || selectedLayananId.HasValue || !string.IsNullOrEmpty(dariTanggal) || !string.IsNullOrEmpty(sampaiTanggal))
+        {
+            <a href="/riwayat?tab=@activeTab" class="btn btn-secondary btn-sm" style="height: 38px;">Reset</a>
+        }
+    </form>
+</div>
+
+<!-- Table Riwayat -->
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 110px;">Tanggal</th>
+                    <th style="width: 90px;">Jenis</th>
+                    <th style="width: 140px;">Kode Batch</th>
+                    <th>Perangkat</th>
+                    <th>Bidang Layanan</th>
+                    <th>Sumber Perolehan</th>
+                    <th style="width: 110px;">Jumlah</th>
+                    <th>Keterangan / Lokasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding: 3rem 1rem; color:var(--muted);">
+                            Tidak ada data transaksi yang sesuai filter.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Tanggal.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <partial name="_Badge" model='("transaksi", item.JenisTransaksi)' />
+                        </td>
+                        <td>
+                            <code>@item.KodeBatch</code>
+                            @if (item.MelanggarUrutan)
+                            {
+                                <span class="badge badge-keluar" style="display:block; margin-top:2px; font-size:0.7rem;">Bukan Tertua</span>
+                            }
+                        </td>
+                        <td>
+                            <strong>@item.NamaPerangkat</strong>
+                            <div style="font-size:0.75rem; color:var(--muted);">@item.KodePerangkat</div>
+                        </td>
+                        <td><span class="badge badge-pengguna">@item.NamaLayanan</span></td>
+                        <td>
+                            <div style="font-size:0.85rem; font-weight:600;">@item.NamaSumber</div>
+                            <partial name="_Badge" model='("sumber", item.JenisSumber)' />
+                        </td>
+                        <td>
+                            @if (item.JenisTransaksi == JenisTransaksi.Masuk)
+                            {
+                                <span style="color:var(--ok); font-weight:700;">+@item.Jumlah</span> <span>@item.Satuan</span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--danger); font-weight:700;">-@item.Jumlah</span> <span>@item.Satuan</span>
+                            }
+                        </td>
+                        <td>
+                            <div style="font-size:0.85rem;">@item.Keterangan</div>
+                            @if (!string.IsNullOrEmpty(item.Lokasi))
+                            {
+                                <div style="font-size:0.75rem; color:var(--muted);">Lokasi: @item.Lokasi</div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

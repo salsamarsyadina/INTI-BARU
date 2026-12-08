@@ -1,0 +1,114 @@
+@model List<Inti.Models.Entities.TempatPenyimpanan>
+@{
+    ViewData["Title"] = "";
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Tempat Penyimpanan</h2>
+        <p class="content-desc">Tampat penyimpanan aset inventaris IT</p>
+    </div>
+    <div class="content-actions">
+        <button type="button" class="btn btn-primary" onclick="openModalTambah()">
+            <partial name="_Icon" model="@("plus")" />
+            <span>Tambah Lokasi</span>
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">No</th>
+                    <th>Nama Tempat</th>
+                    <th>Keterangan</th>
+                    <th style="width: 160px;">Batch Tersimpan</th>
+                    <th style="width: 160px; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int no = 1;
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@(no++)</td>
+                        <td><strong>@item.NamaTempat</strong></td>
+                        <td>@(string.IsNullOrEmpty(item.Keterangan) ? "-" : item.Keterangan)</td>
+                        <td><span class="badge badge-diajukan">@item.BatchMasukList.Count Batch</span></td>
+                        <td style="text-align: right;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="openModalEdit(@item.Id, '@item.NamaTempat', '@item.Keterangan')">
+                                Edit
+                            </button>
+                            <form asp-action="Hapus" method="post" style="display:inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus lokasi penyimpanan ini?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-secondary btn-sm" style="color:var(--danger); border-color:var(--danger-soft);">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Form Tempat Penyimpanan -->
+<div class="modal-backdrop" id="modalTempat" style="display: none;">
+    <div class="modal-dialog">
+        <form asp-action="Simpan" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="tempatId" value="0" />
+
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Tambah Tempat Penyimpanan Baru</h3>
+                <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                    <partial name="_Icon" model="@("close")" />
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nama Tempat</label>
+                    <input type="text" name="namaTempat" id="namaTempat" class="form-control" placeholder="Contoh: Rak A-01, Gudang Musicool Lt. 1" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Keterangan (Opsional)</label>
+                    <textarea name="keterangan" id="keterangan" class="form-control" rows="3" placeholder="Informasi detail lokasi fisik atau rak"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openModalTambah() {
+            document.getElementById('tempatId').value = '0';
+            document.getElementById('modalTitle').innerText = 'Tambah Tempat Penyimpanan';
+            document.getElementById('namaTempat').value = '';
+            document.getElementById('keterangan').value = '';
+            document.getElementById('modalTempat').style.display = 'flex';
+        }
+
+        function openModalEdit(id, nama, ket) {
+            document.getElementById('tempatId').value = id;
+            document.getElementById('modalTitle').innerText = 'Edit Tempat Penyimpanan';
+            document.getElementById('namaTempat').value = nama;
+            document.getElementById('keterangan').value = ket || '';
+            document.getElementById('modalTempat').style.display = 'flex';
+        }
+    </script>
+}
+

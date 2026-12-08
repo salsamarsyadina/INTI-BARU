@@ -1,0 +1,92 @@
+@model List<Inti.Models.ViewModels.StokPerangkatDto>
+@{
+    ViewData["Title"] = "";
+    var search = ViewBag.Search as string;
+    var selectedLayananId = ViewBag.SelectedLayananId as int?;
+    var layananList = ViewBag.LayananList as List<Inti.Models.Entities.Layanan> ?? new();
+}
+
+<div class="content-header">
+    <div>
+        <h2 class="content-title">Katalog & Stok Perangkat IT</h2>
+        <p class="content-desc">Akumulasi seluruh stok perangkat yang tersedia dari semua sumber perolehan</p>
+    </div>
+    <div class="content-actions">
+        <a href="/pengajuan/buat" class="btn btn-primary">
+            <partial name="_Icon" model="@("plus")" />
+            <span>Buat Pengajuan</span>
+        </a>
+    </div>
+</div>
+
+<div class="card" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+    <form method="get" action="/stok" class="filter-bar" style="margin-bottom: 0;">
+        <input type="text" name="search" value="@search" placeholder="Cari nama atau kode perangkat..." class="form-control search-input" />
+
+        <select name="layananId" class="form-select" style="max-width: 220px;">
+            <option value="">Semua Layanan</option>
+            @foreach (var l in layananList)
+            {
+                <option value="@l.Id" selected="@(selectedLayananId == l.Id)">@l.NamaLayanan</option>
+            }
+        </select>
+
+        <button type="submit" class="btn btn-secondary btn-sm" style="height: 38px;">
+            <partial name="_Icon" model="@("search")" />
+            <span>Filter</span>
+        </button>
+
+        @if (!string.IsNullOrEmpty(search) || selectedLayananId.HasValue)
+        {
+            <a href="/stok" class="btn btn-secondary btn-sm" style="height: 38px;">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 120px;">Kode</th>
+                    <th>Nama Perangkat</th>
+                    <th>Merek</th>
+                    <th>Bidang Layanan</th>
+                    <th style="width: 140px;">Stok Tersedia</th>
+                    <th style="width: 130px; text-align: center;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 3rem 1rem; color: var(--muted);">
+                            Tidak ada data perangkat yang sesuai dengan filter pencarian.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><code>@item.KodePerangkat</code></td>
+                        <td><strong>@item.NamaPerangkat</strong></td>
+                        <td>@(string.IsNullOrEmpty(item.Merek) ? "-" : item.Merek)</td>
+                        <td><span class="badge badge-pengguna">@item.NamaLayanan</span></td>
+                        <td><strong>@item.TotalStok</strong> @item.Satuan</td>
+                        <td style="text-align: center;">
+                            @if (item.IsAvailable)
+                            {
+                                <span class="badge badge-diserahkan">Tersedia</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-ditolak">Habis</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

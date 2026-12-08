@@ -1,0 +1,133 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Informasi Perangkat";
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - INTI</title>
+
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                padding: 24px;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-family: Arial, sans-serif;
+                background: #f1f5f9;
+                color: #1e293b;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 480px;
+                background: #ffffff;
+                border-radius: 16px;
+                padding: 32px;
+                box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 28px;
+            }
+
+                .header h1 {
+                    margin: 0 0 8px;
+                    font-size: 23px;
+                    color: #163b70;
+                }
+
+                .header p {
+                    margin: 0;
+                    color: #64748b;
+                    font-size: 14px;
+                }
+
+            .info-item {
+                padding: 16px 0;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+                .info-item:last-child {
+                    border-bottom: none;
+                }
+
+            .label {
+                display: block;
+                margin-bottom: 7px;
+                font-size: 13px;
+                color: #64748b;
+            }
+
+            .value {
+                display: block;
+                font-size: 16px;
+                font-weight: 600;
+                color: #1e293b;
+                overflow-wrap: anywhere;
+            }
+
+            .footer {
+                margin-top: 24px;
+                padding-top: 16px;
+                border-top: 1px solid #e2e8f0;
+                text-align: center;
+                color: #94a3b8;
+                font-size: 12px;
+            }
+
+            @@media (max-width: 480px) {
+                body {
+                    padding: 16px;
+                }
+
+                .container {
+                    padding: 24px;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <div class="header">
+            <h1>Informasi Perangkat</h1>
+            <p>Inventaris Aset Teknologi Informasi</p>
+        </div>
+
+        <div class="info-item">
+            <span class="label">Kode Batch</span>
+            <span class="value">@ViewBag.KodeBatch</span>
+        </div>
+
+        <div class="info-item">
+            <span class="label">Nama Perangkat</span>
+            <span class="value">@ViewBag.NamaPerangkat</span>
+        </div>
+
+        <div class="info-item">
+            <span class="label">Kode Perangkat</span>
+            <span class="value">@ViewBag.KodePerangkat</span>
+        </div>
+
+        <div class="info-item">
+            <span class="label">Tanggal Masuk</span>
+            <span class="value">@ViewBag.TanggalMasuk</span>
+        </div>
+
+        <div class="footer">
+            INTI — Inventaris Aset Teknologi Informasi
+        </div>
+    </main>
+</body>
+</html>
