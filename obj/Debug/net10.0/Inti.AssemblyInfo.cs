@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Inti")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1d9806c5875690d66f9eb1ac74bb5ed0f6517721")]
 [assembly: System.Reflection.AssemblyProductAttribute("Inti")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Inti")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

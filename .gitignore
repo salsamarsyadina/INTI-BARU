@@ -1,0 +1,37 @@
+## .NET / ASP.NET Core
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+*.tmp
+
+## Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+
+## User Secrets & Local Environment Config
+secrets.json
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.*
+
+## Uploaded Files (keep folder structure, ignore user-uploaded images)
+wwwroot/uploads/alat/*
+wwwroot/uploads/bukti/*
+!wwwroot/uploads/alat/.gitkeep
+!wwwroot/uploads/bukti/.gitkeep
+
+## OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
